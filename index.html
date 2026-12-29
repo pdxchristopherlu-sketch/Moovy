@@ -642,7 +642,7 @@ function stopClock(){for(const x of[clockSrc,halfSrc])try{x?.stop()}catch(e){}cl
 const share=()=>{const s=plan[i];return (plan.slice(0,i).reduce((a,x)=>a+x.gap+x.est,0)+(ready?s.gap-left:s.gap+(s.reps?0:s.sec-left)))/plan.reduce((a,x)=>a+x.gap+x.est,0)};
 // waits for a clear stretch of time, so it never covers the countdown pops
 function halfway(){
-  if(!halfDue||share()<.5||performance.now()-rang<300)return;
+  if(!halfDue||share()<.7||performance.now()-rang<300)return;
   const s=plan[i],room=s.reps&&!ready?99:left-(ready?3:5);
   if(room<(buf.half?.duration||0)+.1)return;
   halfDue=false;halfSrc=play("half");
