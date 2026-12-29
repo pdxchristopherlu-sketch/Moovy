@@ -63,7 +63,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 25%,#fff 8%,rgba(255,255,255,.2) 34%),rgb(var(--jade));box-shadow:0 4px 10px rgba(30,120,95,.45)}
 
 /* setup */
-.hero h1 img{display:block;width:min(70%,270px);height:auto;margin:2px auto 14px}
+.hero h1 img{display:block;width:min(60%,225px);height:auto;margin:4px auto 14px}
 .hero{overflow:hidden}
 .field{position:relative;overflow:hidden;background:linear-gradient(var(--mint),var(--mint2));padding:16px 20px 46px}
 .field>img{position:absolute;right:2px;bottom:-62px;width:206px;height:auto}
@@ -181,6 +181,11 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px}.line h2{white-space:nowrap}
 #tapSound{flex:none;min-height:30px;padding:4px 10px;font-size:12px;line-height:1.2;white-space:nowrap}
 @media (max-width:420px){.pick .field .line h2{font-size:20px}}
+#tip{width:min(320px,calc(100% - 40px));padding:26px 22px 22px;border:0;border-radius:32px;background:var(--pale);color:var(--ink);text-align:center;box-shadow:0 0 0 1.5px #fff,0 24px 60px rgba(18,60,50,.35)}
+#tip::backdrop{background:rgba(18,48,43,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#tip h2{font-size:24px}#tip p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo{width:100%;min-height:58px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
+#tip[open]{animation:picin .18s}
+#tipOff{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -188,7 +193,7 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
 <main id="setup" class="pick">
   <header class="hero">
     <div class="field">
-    <h1><img src="img/word.webp" width="1500" height="371" alt="Moovy"></h1>
+    <h1><img src="img/word.webp" width="1500" height="343" alt="Moovy"></h1>
     <div class="line"><h2 id="step1"><b>Step 1</b> Stretch or core?</h2><button id="tapSound">Mute buttons</button></div>
     <div class="switch" role="group" aria-labelledby="step1"><button id="modeStretch" aria-pressed="false">Stretch</button><button id="modeCore" aria-pressed="false">Core</button></div>
     <div class="time" hidden>
@@ -241,6 +246,13 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
     <p class="next"><span class="thumb" id="upPic"></span><span id="up"></span></p>
   </div>
 </main>
+
+<dialog id="tip" aria-labelledby="tipTitle" aria-describedby="tipText">
+  <h2 id="tipTitle">Playing music?</h2>
+  <p id="tipText">To hear the countdown over your music, make sure your phone isn't on silent.</p>
+  <button id="tipGo">Tap to continue</button>
+  <button id="tipOff">Don't show again</button>
+</dialog>
 
 <script>
 const PARTS={neck:"Neck",shoulders:"Shoulders",chest:"Chest",back:"Back",core:"Core & sides",hips:"Hips",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",calves:"Calves & ankles",wrists:"Wrists"};
@@ -701,7 +713,9 @@ function start(){
   halfDue=true;paused=false;go(0);last=performance.now();clearInterval(timer);timer=setInterval(tick,100);hold();
   if(wasHidden)requestAnimationFrame(frame);
 }
-$("start").onclick=start;
+$("start").onclick=()=>{if(iOS&&S.sound&&S.vol&&!S.overSilent&&!S.tipOff&&$("tip").showModal)$("tip").showModal();else start()};
+$("tip").onclick=e=>{if(e.target.closest("#tipOff")){S.tipOff=true;save()}$("tip").close();start()}; // a tap anywhere continues
+
 $("pause").onclick=()=>{if(done){build();start();return}if(plan[i].reps&&!ready&&!paused){if(i+1<plan.length){play("start");go(i+1);last=performance.now()}else finish();return}tick();paused=!paused;if(paused)stopClock();show()};
 $("next").onclick=()=>{if(i+1<plan.length)go(i+1);else finish()};
 $("prev").onclick=()=>go(done?plan.length-1:Math.max(0,i-1));
