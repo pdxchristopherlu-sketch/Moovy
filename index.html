@@ -515,14 +515,14 @@ const ICON={0:'<path d="M6 6l12 12M18 6L6 18"/>',2:'<path d="M12 5v14M5 12h14"/>
 const icon=v=>ICON[v]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[v]+"</svg>":"";
 function render(rebuild=true){
   save(); for(const id of["phase","workouts","parts","levels","styles","areas","gear","plan"])$(id).textContent="";
-  [["pre","Before","active warm-up"],["post","After","still holds"]].forEach(([k,t,d])=>chip($("phase"),"<span>"+t+"</span><small>"+d+"</small>",S.phase===k,()=>{S.phase=k;render()}));
+  [["pre","Before","active warm-up"],["post","After","static holds"]].forEach(([k,t,d])=>chip($("phase"),"<span>"+t+"</span><small>"+d+"</small>",S.phase===k,()=>{S.phase=k;render()}));
   for(const[title,list]of GROUPS){const d=document.createElement("div");d.innerHTML="<h3></h3><div class='row' role='group'></div>";d.firstChild.textContent=title;d.lastChild.setAttribute("aria-label",title);$("workouts").append(d);
     list.forEach(k=>chip(d.lastChild,k,S.work===k,()=>{S.work=k;applyWork();render()}))}
   Object.entries(PARTS).forEach(([k,t])=>{const v=S.parts[k];const b=chip($("parts"),(ICON[v]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[v]+"</svg>":"")+"<span>"+t.replace("&","&amp;")+"</span>",null,()=>{S.parts[k]=v===1?2:v===2?0:1;render();$("parts").children[Object.keys(PARTS).indexOf(k)].focus()},"part");b.dataset.v=v;b.setAttribute("aria-label",t+": "+["skip","normal","focus"][v])});
   $("setup").classList.toggle("pick",!S.mode);$("step2").hidden=!S.mode;document.querySelector(".time").hidden=!S.mode;
   $("modeStretch").setAttribute("aria-pressed",S.mode==="stretch");$("modeCore").setAttribute("aria-pressed",isCore());
   document.querySelectorAll(".forStretch").forEach(e=>e.hidden=isCore());document.querySelectorAll(".forCore").forEach(e=>e.hidden=!isCore());
-  Object.entries(CORE.levels).forEach(([k,l])=>chip($("levels"),"<span>"+l.name+"</span><small>"+l.note+"</small>",S.level===+k,()=>{S.level=+k;render()}));
+  Object.entries(CORE.levels).forEach(([k,l])=>chip($("levels"),"<span>"+l.name+"</span><small>"+l.rest+" sec rest</small>",S.level===+k,()=>{S.level=+k;render()}));
   Object.entries(CORE.styles).forEach(([k,l])=>chip($("styles"),"<span>"+l.name+"</span><small>"+l.note+"</small>",S.style===k,()=>{S.style=k;render()}));
   Object.entries(CORE.areas).forEach(([k,t],n)=>{const v=S.areas[k];const b=chip($("areas"),icon(v)+"<span>"+t.replace("&","&amp;")+"</span>",null,()=>{S.areas[k]=v===1?2:v===2?0:1;render();$("areas").children[n].focus()},"part");b.dataset.v=v;b.setAttribute("aria-label",t+": "+["skip","normal","focus"][v])});
   Object.entries(CORE.gear).forEach(([k,t],n)=>chip($("gear"),'<svg viewBox="0 0 24 24" aria-hidden="true">'+(S.gear[k]?'<path d="M5 13l5 5 9-11"/>':ICON[0])+"</svg><span>"+t+"</span>",!!S.gear[k],()=>{S.gear[k]=!S.gear[k];render();$("gear").children[n].focus()},"gear"));
