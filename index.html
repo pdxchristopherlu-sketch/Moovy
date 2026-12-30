@@ -573,7 +573,7 @@ const save=()=>{try{localStorage.setItem("lazystretch",JSON.stringify(S))}catch(
 const GAP=6; // seconds to get into position, per side
 // ---- share feedback ----
 // The form's address. The buttons stay hidden until this is set, so nothing unfinished shows.
-const FEEDBACK="";
+const FEEDBACK="https://docs.google.com/forms/d/e/1FAIpQLSeQkU6fIqMXn9jITTbxdfkJQ_c4PZ7cX9BargDV86NRAX1Xeg/viewform";
 document.querySelectorAll(".talk").forEach(a=>{a.hidden=!FEEDBACK;if(FEEDBACK)a.href=FEEDBACK});
 // the timer bubble hugs its text, but pausing (a shorter word) must not make it jump
 new MutationObserver(()=>{const b=$("ball"),t=$("status").textContent;if(t==="Paused"){if(b.dataset.w)b.style.minWidth=b.dataset.w+"px"}else{b.style.minWidth="";b.dataset.w=b.offsetWidth}}).observe($("status"),{childList:true,characterData:true,subtree:true});
