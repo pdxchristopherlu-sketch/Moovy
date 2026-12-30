@@ -43,9 +43,9 @@ section{display:flex;flex-direction:column;gap:12px}
 /* Clear glass, after the owner's reference: one hairline of light around the edge, what is behind shows through, a faint shadow.
    --c is the tint, --a how solid it is. */
 .waves{position:absolute;inset:0;z-index:-1;background:url(img/waves.webp) 0 0/100% auto}
-button,#bar,#ball,#saveBtn,.orb,#side{--c:255,255,255;--a:.2;position:relative;color:var(--ink);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2)),rgba(var(--c),var(--a));box-shadow:0 10px 26px rgba(16,60,48,.13),0 2px 5px rgba(16,60,48,.07);-webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2)}
+button,#bar,#ball,#saveBtn,#talkBtn,.orb,#side{--c:255,255,255;--a:.2;position:relative;color:var(--ink);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2)),rgba(var(--c),var(--a));box-shadow:0 10px 26px rgba(16,60,48,.13),0 2px 5px rgba(16,60,48,.07);-webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2)}
 button{font:600 16px/1.2 var(--font);cursor:pointer;min-height:46px;padding:10px 18px;border-radius:99px;border:0;transition:transform .32s cubic-bezier(.3,2,.5,1)}
-button::before,#bar::before,#ball::before,#saveBtn::before,.orb::before,#side::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.75),inset 1.2px 1.2px 1px #fff,inset -1px -1px 1px #fff,inset 0 0 14px rgba(255,255,255,.3)}
+button::before,#bar::before,#ball::before,#saveBtn::before,#talkBtn::before,.orb::before,#side::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.75),inset 1.2px 1.2px 1px #fff,inset -1px -1px 1px #fff,inset 0 0 14px rgba(255,255,255,.3)}
 /* .lens is filled in by glass.js */
 .lens{position:absolute!important;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;filter:saturate(1.15) brightness(1.04)}
 .lens i{position:absolute;inset:0;border-radius:inherit;background-image:url(img/waves.webp)}
@@ -110,14 +110,14 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .go{position:sticky;bottom:0;z-index:2;margin:0 -20px;pointer-events:none;background:linear-gradient(rgba(205,226,217,0),rgba(205,226,217,.88) 55%);padding:14px 20px max(18px,env(safe-area-inset-bottom,0px))}
 .go button{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:auto;width:100%;min-height:64px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 25px/1 var(--blob)}
 
-/* player: picture, then the buttons, then name, timer, description, next. The panel has a set height, so the buttons stay in one spot. */
-#player{--panel:416px;--ctl:74px;position:relative;isolation:isolate;height:100%;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) var(--panel);background:linear-gradient(rgb(179 204 195) 14%,rgb(204 221 214) 50%,rgb(214 232 225))}
+/* player: picture, then the timer, then the buttons, name, description, next. The panel has a set height, so the buttons stay in one spot. */
+#player{--panel:374px;--ctl:74px;position:relative;isolation:isolate;height:100%;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) var(--panel);background:linear-gradient(rgb(179 204 195) 14%,rgb(204 221 214) 50%,rgb(214 232 225))}
 .stage{position:relative;display:grid;place-items:end center;padding:70px 0 0;container-type:size}
 #fig{display:block;width:100%;height:100%;max-height:440px}
 /* 3D pictures keep their full 5:4 shape; the edges melt into the same mint so no frame shows */
 .pics{isolation:isolate;--fx:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);--fy:linear-gradient(transparent,#000 9%,#000 91%,transparent);position:relative;width:min(100cqw,125cqh);aspect-ratio:5/4;-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx) intersect,var(--fy)}
 .pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cheer{position:absolute;bottom:10px;height:calc(100% - 86px);width:auto;display:none}
+#cheer{position:absolute;bottom:10px;left:12px;width:calc(100% - 24px);height:calc(100% - 92px);object-fit:contain;object-position:bottom;display:none}
 .top{position:absolute;z-index:1;inset:0 0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .top .round{width:46px;height:46px}
 #segs{flex:1 0 100%;display:flex;gap:3px;height:8px}
@@ -135,12 +135,12 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .controls button{height:var(--ctl);min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.controls button::before{display:none}
 .controls svg{width:36px;height:36px}.controls #pause svg{width:44px;height:44px}
 /* the timer empties like water in a glass: white while you move, pink while you rest */
-.ball{--p:255,255,255;height:110px;flex:none;border-radius:40px;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:5px}
+.ball{--p:255,255,255;height:calc(var(--ctl) - 6px);width:fit-content;min-width:176px;max-width:100%;padding:0 22px;margin:0 auto;flex:none;border-radius:99px;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:3px}
 .ready .ball{--p:255,188,204}
 .liq{position:absolute;z-index:-1;inset:0;background:rgba(var(--p),.64);box-shadow:inset 0 2px 0 rgba(255,255,255,.95);transform-origin:bottom;transform:scaleY(var(--left,1));transition:transform .12s linear}
-.clock{font:400 68px/.88 var(--blob);font-variant-numeric:tabular-nums}
+.clock{font:400 48px/.84 var(--blob);font-variant-numeric:tabular-nums}
 .clock small{font-size:.36em;margin-left:.25em} /* unit after a rep count, e.g. 12 <small>reps</small> */
-#status{font-size:17px;font-weight:700;line-height:1.2}
+#status{font-size:16px;font-weight:700;line-height:1.2}
 #how{max-width:34em;margin:0 auto;line-height:1.34}
 .next{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;min-height:36px;flex:none}
 .next .thumb{width:38px;aspect-ratio:1;border-radius:11px;flex:none}
@@ -156,10 +156,10 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #player.done :is(#fig,.pics,#how,.next){display:none!important}
 #player.done{grid-template-rows:minmax(0,1fr) auto}
 #player.done .panel{flex-direction:column;gap:16px;padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
-#player.done .controls{order:9;grid-template-columns:1fr}#player.done :is(#prev,#next){display:none}
-#player.done .ball{height:140px}#player.done #pause{font:400 25px/1 var(--blob)}
+#player.done .title{order:-1}#player.done .controls{order:9;grid-template-columns:1fr}#player.done :is(#prev,#next){display:none}
+#player.done .ball{height:140px;width:auto;margin:0;border-radius:40px;gap:5px}#player.done .clock{font-size:68px}#player.done #pause{font:400 25px/1 var(--blob)}
 
-@media (max-height:720px) and (max-width:559px){#player{--panel:376px;--ctl:66px;min-height:540px}.stage{padding-top:60px}.panel{gap:7px}.panel h1{font-size:25px}.ball{height:96px}.clock{font-size:58px}#how{font-size:15px}.next{min-height:32px}.next .thumb{width:32px}}
+@media (max-height:720px) and (max-width:559px){#player{--panel:340px;--ctl:66px;min-height:540px}.stage{padding-top:60px}.panel{gap:7px}.panel h1{font-size:25px}.clock{font-size:42px}#how{font-size:15px}.next{min-height:32px}.next .thumb{width:32px}}
 /* This is a phone app. Bigger screens show the same phone layout, centered, never a website layout. */
 @media (min-width:500px) and (min-height:561px){
  body{background:var(--pale)}
@@ -173,7 +173,7 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
  .vols{right:calc(50% + 16px);top:84px}
  #fig{max-height:none}
  .panel{overflow-y:auto;gap:7px;padding:12px 20px}
- .ball,#player.done .ball{height:92px;border-radius:32px}.clock{font-size:54px}.panel h1{font-size:22px}#how{font-size:15px}.next{display:none}
+ .ball,#player.done .ball{height:92px;border-radius:32px}.clock,#player.done .clock{font-size:54px}.panel h1{font-size:22px}#how{font-size:15px}.next{display:none}
 }
 /* opening screen: only the Stretch or Core choice, with the character big below it */
 #setup.pick{display:block;min-height:0;height:100%}
@@ -194,7 +194,7 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .orb{display:grid;place-items:center;width:46px;height:46px;margin:-4px auto 8px;border-radius:16px;--a:.4}.orb svg{width:23px;height:23px}
 #tipGo{display:flex;align-items:center;justify-content:center;gap:9px}
 #tip::backdrop,#save::backdrop,#more2::backdrop{background:rgba(18,48,43,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#tip h2,#save h2,#more2 h2{font-size:24px}#tip p,#more2 p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk,#moreOk{width:100%;min-height:58px;--a:.5;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
+#tip h2,#save h2,#more2 h2{font-size:24px}#tip p,#more2 p{text-wrap:balance;margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk,#moreOk,#moreFind{width:100%;min-height:58px;--a:.5;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
 #tip[open],#save[open],#more2[open]{animation:picin .18s}
 #tipOff,#saveCopy{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after,#saveCopy::before,#saveCopy::after{display:none}
 #saveBtn{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;--a:.4;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
@@ -214,14 +214,46 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 li{position:relative}
 li>.swap{position:absolute;z-index:1;left:-18px;top:calc(50% - 50px);width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:grid;place-items:center;border-radius:50%}
 li>.swap::before,li>.swap::after{display:none}
-li>.swap svg,#swapNote svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
-li>.swap svg{width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(28,130,104,.28),0 2px 6px rgba(18,60,50,.22)}
+li>.swap svg,#swapNote svg{fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+li>.swap svg{width:28px;height:28px;padding:5px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(28,130,104,.28),0 2px 6px rgba(18,60,50,.22)}
 li>.swap:disabled{opacity:.35}
 #swapNote{margin:-6px 0 4px}#swapNote svg{width:22px;height:22px;padding:4px;vertical-align:-5px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--edge)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fresh{animation:fresh 1.1s}
 @keyframes fresh{from{background:rgba(120,214,180,.55);box-shadow:0 0 0 8px rgba(120,214,180,.55);border-radius:18px}}
 @media (prefers-reduced-motion:reduce){.fresh{animation:none}}
+
+#moreFind{--c:var(--jade);--a:.6;margin-bottom:10px}
+
+/* slide a move left to remove it: the whole row moves and the red button grows in behind it */
+#plan li{--dx:0px;touch-action:pan-y;transform:translateX(calc(var(--dx)*-1));transition:transform .22s cubic-bezier(.2,.8,.3,1),height .2s,opacity .2s}
+#plan li.drag{transition:none;cursor:grabbing}#plan li.gone{opacity:.4;overflow:visible}
+#plan li img{-webkit-user-drag:none;pointer-events:none}
+.del{--c:207,63,74;position:absolute;top:0;bottom:0;left:calc(100% + 8px);width:max(112px,calc(var(--dx) - 8px));min-height:0;padding:0 0 0 15px;border-radius:18px;display:flex;align-items:center;gap:7px;opacity:0;pointer-events:none;background:rgb(var(--c));color:#fff;font-size:15px;font-weight:700;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s,opacity .1s}
+.del:hover,.del:active{transform:none}.del::before{box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.35)}
+.open>.del{opacity:1;pointer-events:auto}
+#setup{overflow-x:clip} /* the red buttons wait beyond the right edge */.past>.del{--c:178,36,50}
+.del svg,#moreCut svg{width:20px;height:20px;stroke-width:3.4;flex:none}
+#moreCut{width:100%;min-height:50px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;--c:207,63,74;background:rgb(var(--c));color:#fff;font-size:18px;font-weight:700}
+#moreCut::before{box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.4)}
+#undo{position:absolute;left:0;right:0;bottom:calc(100% - 8px);width:fit-content;max-width:calc(100% - 40px);margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;pointer-events:auto;box-shadow:0 10px 26px rgba(16,60,48,.3);animation:picin .18s}
+.go #undoBtn{width:auto;min-height:42px;font:700 16px/1 var(--font);--a:.9;flex:none}
+@media (prefers-reduced-motion:reduce){#plan li{transition:none}}
+/* confetti falls in front of the character and never blocks a tap */
+#confetti{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.done #cheer{animation:cheer .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes cheer{from{transform:translateY(40px) scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.done #cheer{animation:none}}
+/* share feedback: in the "seen them all" pop-ups and on the finish screen */
+.talk{display:none;align-items:center;justify-content:center;gap:7px;min-height:44px;color:var(--ink);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.talk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}
+#more2 .talk:not([hidden]){display:flex;margin:10px 0 -10px}
+#player.done .talk:not([hidden]){display:flex;order:10;margin:-8px auto -10px;padding:0 14px}
+@media (max-height:720px) and (max-width:559px){#player.done .ball{height:124px}#player.done .panel{gap:12px}}
+/* opening page: feedback bottom left, across from "Save as app" */
+#talkBtn{position:absolute;left:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;gap:8px;min-height:50px;padding:0 20px 0 15px;border-radius:99px;font-size:17px;white-space:nowrap;text-decoration:none;--a:.4;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+#talkBtn:active{transform:scale(.96)}.pick #talkBtn:not([hidden]){display:flex}#talkBtn svg{width:23px;height:23px}
+@media (max-width:384px){.pick :is(#talkBtn,#saveBtn){font-size:15px;gap:6px;padding:0 14px 0 11px}.pick #talkBtn{left:14px}.pick #saveBtn{right:14px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -241,6 +273,7 @@ li>.swap:disabled{opacity:.35}
     <img src="img/hero.webp" width="591" height="900" alt="">
     </div>
   </header>
+  <a id="talkBtn" class="talk" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500c0 4-3.600 7-8 7-1 0-2-.2-2.900-.5L4.500 19.500l1.300-3.600A6.500 6.500 0 014 11.500c0-4 3.600-7 8-7s8 3 8 7z"/></svg>Feedback</a>
   <a id="saveBtn" href="https://pdxchristopherlu-sketch.github.io/Moovy/#save" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/></svg>Save as app</a>
   <!-- step 2: .forStretch and .forCore blocks swap with the choice above; the rest is shared -->
   <div class="sheet" id="step2" hidden>
@@ -253,21 +286,22 @@ li>.swap:disabled{opacity:.35}
     <section class="forCore" id="gearBox"><div><h2>Equipment</h2><p class="soft">Tap off anything you don't have or don't want to use.</p></div><div class="row" id="gear"></div></section>
     <section>
       <div class="head"><h2 id="planTitle">Your routine</h2><button id="shuffle">Shuffle</button></div>
-      <p class="soft" id="swapNote">Don't like one? Tap the <svg viewBox="0 0 24 24" role="img" aria-label="x"><path d="M7 7l10 10M17 7L7 17"/></svg> to swap it for a different but similar move.</p>
+      <p class="soft" id="swapNote">Don't like one? Tap the <svg viewBox="0 0 24 24" role="img" aria-label="swap button"><path d="M3 7.500h3.200c5 0 6.600 9 11.600 9H21M3 16.500h3.200c1.700 0 3-1 4.100-2.400M13.700 9.900c1.100-1.400 2.400-2.400 4.100-2.400H21M18 4.500l3 3-3 3M18 13.500l3 3-3 3"/></svg> to swap it for a different but similar move, or slide it left to remove it.</p>
       <p id="said" class="sr" role="status"></p>
       <ol id="plan"></ol>
       <p class="soft" id="safety"></p>
     </section>
     <section><h2><label for="vol1">Sound volume</label></h2><input type="range" class="vol" id="vol1" min="0" max="100" step="5"><button id="sound1">Mute</button></section>
-    <div class="go"><button id="start">Start stretching</button></div>
+    <div class="go"><p id="undo" hidden><span id="undoText"></span><button id="undoBtn">Undo</button></p><button id="start">Start stretching</button></div>
   </div>
 </main>
 
 <main id="player" hidden>
+  <canvas id="confetti" aria-hidden="true"></canvas>
   <div class="stage">
     <svg id="fig" viewBox="0 0 200 160" role="img"></svg>
     <div class="pics" id="pics" role="img" hidden></div>
-    <img id="cheer" src="img/hero.webp" alt="">
+    <img id="cheer" alt="">
     <div class="top">
       <div id="segs" aria-hidden="true"></div>
       <button class="round" id="quit" aria-label="Back to setup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -277,10 +311,11 @@ li>.swap:disabled{opacity:.35}
   </div>
   <div class="vols" id="vols" hidden><label for="vol2">Sound volume</label><input type="range" class="vol" id="vol2" min="0" max="100" step="5"><button id="sound">Sound on</button><button id="loud" role="switch" aria-checked="false"><span>Play when phone is on silent<small>Pauses music from other apps</small></span><i></i></button></div>
   <div class="panel" id="panel">
+    <div class="ball" id="ball"><i class="liq"></i><div class="clock" id="clock">0:00</div><p id="status"></p></div>
     <div class="controls" id="bar"><button id="prev" aria-label="Previous stretch"><svg class="solid" viewBox="0 0 48 48"><path d="M23 13v22L7 24zM42 13v22L26 24z"/></svg></button><button id="pause">Pause</button><button id="next" aria-label="Skip to next stretch"><svg class="solid" viewBox="0 0 48 48"><path d="M25 13v22l16-11zM6 13v22l16-11z"/></svg></button></div>
     <div class="title"><h1 id="name" aria-live="polite"></h1><span id="side"></span></div>
-    <div class="ball" id="ball"><i class="liq"></i><div class="clock" id="clock">0:00</div><p id="status"></p></div>
     <p id="how"></p>
+    <a class="talk" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500c0 4-3.600 7-8 7-1 0-2-.2-2.900-.5L4.500 19.500l1.300-3.600A6.500 6.500 0 014 11.500c0-4 3.600-7 8-7s8 3 8 7z"/></svg>Share feedback</a>
     <p class="next"><span class="thumb" id="upPic"></span><span id="up"></span></p>
   </div>
 </main>
@@ -304,7 +339,10 @@ li>.swap:disabled{opacity:.35}
 <dialog id="more2" aria-labelledby="moreTitle" aria-describedby="moreText">
   <h2 id="moreTitle"></h2>
   <p id="moreText"></p>
+  <button id="moreFind"></button>
   <button id="moreOk">Got it</button>
+  <button id="moreCut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Remove it</button>
+  <a class="talk" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500c0 4-3.600 7-8 7-1 0-2-.2-2.900-.5L4.500 19.500l1.300-3.600A6.500 6.500 0 014 11.500c0-4 3.600-7 8-7s8 3 8 7z"/></svg>Share feedback</a>
 </dialog>
 
 <script>
@@ -528,6 +566,12 @@ const isCore=()=>S.mode==="core";
 const save=()=>{try{localStorage.setItem("lazystretch",JSON.stringify(S))}catch(e){}};
 
 const GAP=6; // seconds to get into position, per side
+// ---- share feedback ----
+// The form's address. The buttons stay hidden until this is set, so nothing unfinished shows.
+const FEEDBACK="";
+document.querySelectorAll(".talk").forEach(a=>{a.hidden=!FEEDBACK;if(FEEDBACK)a.href=FEEDBACK});
+// the timer bubble hugs its text, but pausing (a shorter word) must not make it jump
+new MutationObserver(()=>{const b=$("ball"),t=$("status").textContent;if(t==="Paused"){if(b.dataset.w)b.style.minWidth=b.dataset.w+"px"}else{b.style.minWidth="";b.dataset.w=b.offsetWidth}}).observe($("status"),{childList:true,characterData:true,subtree:true});
 let plan=[];
 // ---- swap one move in the routine for a similar one (the x in the list) ----
 // Same muscle group first, then a neighbouring one, always compared with the move the routine started with in that place.
@@ -536,18 +580,34 @@ let plan=[];
 // and then not back to back.
 const NEAR={neck:"shoulders",shoulders:"chest neck",chest:"shoulders back",back:"core chest",core:"back hips",hips:"glutes quads",glutes:"hips hams",quads:"hips hams",hams:"glutes calves",calves:"hams quads",wrists:"shoulders",
   upper:"lower deep",lower:"upper deep",obliques:"deep upper",deep:"lower upper",back2:"deep obliques"};
+let removed=new Set(); // names slid out of this routine: the x never brings them back
 let swapped=new Set(); // names taken out of this routine; a new routine starts fresh
 // is this move counted in reps? `was` is the step it replaces
 const repsFor=(m,was)=>isCore()&&!!m.move&&(S.style==="reps"||S.style==="mix"&&(m.by==="either"?!!was.reps:m.by!=="time"));
+// the rests that fit the order
+function rests(p){
+  const core=isCore(),L=CORE.levels[S.level];
+  p.forEach((s,k)=>{const before=p[k-1]?.m;s.gap=!core?GAP:s.side==="Right side"?Math.min(CORE.swap,L.rest):(s.m.w||before?.w)&&L.restWeighted||L.rest});
+  return p;
+}
+// take a move out, repeats included. The routine gets shorter; the other moves stay as they are.
+function cutMove(old){
+  const sets=[];plan.forEach(s=>{if(s.m===old)return;if(s.side==="Right side")sets.at(-1).push({...s});else sets.push([{...s}])});
+  if(!sets.length)return false;
+  // two of the same move may now be neighbours: trade the second one with a later (or earlier) one where that helps
+  const m=k=>sets[k]?.[0].m,clash=()=>sets.filter((_,k)=>k&&m(k)===m(k-1)).length,fixed=k=>m(k).must||m(k).warm;
+  for(let k=1;k<sets.length;k++)if(m(k)===m(k-1)&&!fixed(k))for(let j=sets.length-1;j>=0;j--){
+    if(j===k||fixed(j))continue;const n=clash();[sets[k],sets[j]]=[sets[j],sets[k]];if(clash()<n)break;[sets[k],sets[j]]=[sets[j],sets[k]]}
+  removed.add(old.n);plan=rests(sets.flat());return true;
+}
 // the routine with `old` replaced by m: 30 seconds for timed steps, and the rests that fit the new order
 function lay(old,m){
-  const core=isCore(),L=CORE.levels[S.level],n=m.reps?.[S.level]??L.reps;
+  const L=CORE.levels[S.level],n=m.reps?.[S.level]??L.reps;
   const p=plan.flatMap(s=>{
     if(s.m!==old)return[{...s,...(s.reps?{}:{est:30,sec:30})}];if(s.side==="Right side")return[];
     const r=repsFor(m,s)?{reps:n,est:Math.round(n*CORE.repSec*(m.pace||1))}:{est:30,sec:30};
     return(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,slot:s.slot,...r}))});
-  p.forEach((s,k)=>{const before=p[k-1]?.m;s.gap=!core?GAP:s.side==="Right side"?Math.min(CORE.swap,L.rest):(s.m.w||before?.w)&&L.restWeighted||L.rest});
-  return p;
+  return rests(p);
 }
 // slot: {from: the first move in this place, seen: names shown this time round, ever: names shown at all}
 function similar(old,slot,around){
@@ -556,11 +616,11 @@ function similar(old,slot,around){
   const w=S.areas.weighted??1,onlyW=core&&w>0&&Object.keys(CORE.areas).every(a=>a==="weighted"||!S.areas[a]);
   const ok=core?m=>(onlyW?m.w:S.areas[m.area]>0&&(w||!m.w))&&[m.gear||[]].flat().every(g=>S.gear[g])&&(S.style!=="reps"||m.move)&&m.lvl>=L.min&&m.lvl<=L.max
     :m=>m.ph===S.phase&&S.parts[m.part]>0;
-  const all=(core?CORE.moves:M).filter(m=>m!==old&&(around===1?slot.ever.has(m.n):around||!swapped.has(m.n))&&!slot.seen.has(m.n)&&ok(m)),fresh=all.filter(m=>!inPlan.has(m.n));
+  const all=(core?CORE.moves:M).filter(m=>m!==old&&!removed.has(m.n)&&(around===1?slot.ever.has(m.n):around||!swapped.has(m.n))&&!slot.seen.has(m.n)&&ok(m)),fresh=all.filter(m=>!inPlan.has(m.n));
   const beside=new Set(plan.flatMap((s,k)=>s.m===old?[plan[k-1]?.m,plan[k+1]?.m]:[])),one=plan.filter(s=>s.side!=="Right side"),again=one.length===inPlan.size?[]:all.filter(m=>inPlan.has(m.n)&&!m.must&&!m.warm&&!beside.has(m));
   const near=NEAR[core&&from.part==="back"?"back2":from.part].split(" ");
   // of those, like for like: close to the chosen length, weighted for weighted, and no extra getting up and down
-  const want=S.mins*60,sum=p=>p.reduce((a,s)=>a+s.gap+s.est,0),now=sum(plan);
+  const sum=p=>p.reduce((a,s)=>a+s.gap+s.est,0),now=sum(plan),want=removed.size?now:S.mins*60;
   const cost=m=>{
     const p=lay(old,m),t=sum(p),timed=p.filter(s=>!s.reps).length;
     // too long rests would leave no time to work (or run well over, when reps are counted)
@@ -572,14 +632,17 @@ function similar(old,slot,around){
     if(low<Infinity)return best[Math.floor(Math.random()*best.length)];
   }
 }
-function swapMove(old){
+// Returns the new move. The first time a place runs out of similar moves nothing changes yet: it returns false and
+// swapMove.ask says why ("again" = all were shown, "other" = nothing else like it), so the page can ask; yes = go ahead.
+function swapMove(old,yes){
+  swapMove.ask="";
   const at=plan.find(s=>s.m===old);if(!at)return false;
   const slot=at.slot??={from:old,seen:new Set(),ever:new Set()};
   slot.seen.add(old.n);slot.ever.add(old.n);
-  let m=similar(old,slot)||(slot.told?similar(old,slot,1):null);swapMove.around=false;
+  let m=similar(old,slot)||(slot.told?similar(old,slot,1):null);
   if(!m){ // everything similar was shown: start over with the first ones
     slot.seen=new Set([old.n]);m=similar(old,slot,1);
-    if(m){swapMove.around=!slot.told;slot.told=true}else if(!(m=similar(old,slot,2))){m=similar(old,slot,3);if(m&&!slot.told2){slot.told2=true;swapMove.around="other"}}
+    if(m){if(!slot.told&&!yes){swapMove.ask="again";return false}slot.told=true}else if(!(m=similar(old,slot,2))){m=similar(old,slot,3);if(m&&!slot.other&&!yes){swapMove.ask="other";return false}slot.other=true}
   }
   if(!m)return false;
   const total=plan.reduce((a,s)=>a+s.gap+s.est,0);
@@ -594,8 +657,36 @@ function swapMove(old){
   if(must.length&&rest.length&&work/timed.length<30){must.forEach(s=>s.est=s.sec=30);share(rest,work-30*must.length)}else share(timed,work);
   return m;
 }
+// ---- slide a move left to take it out of the routine, like a song in a queue ----
+// Past halfway (or a quick flick) removes it; a shorter slide stops at the red button. Undo shows for a few seconds.
+function slide(li,s){
+  const del=document.createElement("button");del.className="del";del.innerHTML="<svg viewBox='0 0 24 24' aria-hidden=true><path d='M7 7l10 10M17 7L7 17'/></svg><span>Remove</span>";del.setAttribute("aria-label","Remove "+s.m.n);
+  let x0=0,y0=0,t0=0,from=0,dx=0,on=null,past=false; // on: null = not decided yet, true = sliding, false = the page scrolls
+  const put=v=>{dx=Math.max(0,v);li.style.setProperty("--dx",dx+"px");li.classList.toggle("open",dx>0)};
+  const away=()=>{li.classList.add("gone");li.style.height=li.offsetHeight+"px";put(li.offsetWidth+40);li.getBoundingClientRect();li.style.height="0";setTimeout(()=>removeMove(s.m),calm?0:200)};
+  li.append(del);del.onclick=()=>away();del.onfocus=()=>{if(del.matches(":focus-visible"))put(120)};del.onblur=()=>put(0);
+  li.onpointerdown=e=>{if(e.button||!e.isPrimary)return;document.querySelectorAll("#plan .open").forEach(o=>{if(o!==li)o.shut?.()});x0=e.clientX;y0=e.clientY;t0=e.timeStamp;from=dx;on=null;past=false};
+  li.onpointermove=e=>{
+    if(!e.buttons||on===false)return;const x=x0-e.clientX,y=Math.abs(e.clientY-y0);
+    if(on===null){if(Math.abs(x)<9&&y<9)return;on=Math.abs(x)>y;if(!on)return;li.setPointerCapture(e.pointerId);li.classList.add("drag")}
+    put(from+x);const p=dx>li.offsetWidth*.5;if(p!==past){past=p;li.classList.toggle("past",p);if(p)try{navigator.vibrate?.(8)}catch(z){}}
+  };
+  const end=e=>{li.classList.remove("drag","past");if(!on)return;on=null;li.slid=performance.now();
+    const v=(dx-from)/Math.max(1,e.timeStamp-t0);if(e.type==="pointerup"&&(past||v>.9&&dx>70))away();else put(e.type==="pointerup"&&dx>48&&dx>=from-10?120:0)};
+  li.onpointerup=li.onpointercancel=end;li.shut=()=>put(0);
+  li.addEventListener("click",e=>{if(performance.now()-(li.slid||-999)<60){e.preventDefault();e.stopPropagation()}},true); // the end of a slide is not a tap
+}
+let undoTimer=0;
+function removeMove(m){
+  const before={plan,swapped:new Set(swapped),removed:new Set(removed)};
+  if(!cutMove(m)){render(false);more("Last one left","A routine needs at least one move. Tap Shuffle for a new one.");return}
+  const times=before.plan.filter(s=>s.m===m&&s.side!=="Right side").length,say=m.n+" removed"+(times>1?" ("+times+" times)":"");
+  render(false);$("said").textContent=say;$("undoText").textContent=say;$("undo").hidden=false;
+  $("undoBtn").onclick=()=>{({plan,swapped,removed}=before);render(false);$("said").textContent=m.n+" is back"};
+  undoTimer=setTimeout(()=>$("undo").hidden=true,6000);
+}
 function build(){
-  swapped.clear();
+  swapped=new Set();removed=new Set();
   if(isCore()){plan=buildCore(S);return}
   const all=M.filter(m=>m.ph===S.phase&&S.parts[m.part]>0),pool=all.filter(m=>!m.must);
   const total=S.mins*60, hold=30, picked=[], got={};
@@ -649,21 +740,23 @@ function render(rebuild=true){
   const moves=plan.filter(s=>s.side!=="Right side");
   $("planTitle").textContent=moves.length?"Your routine, "+moves.length+(moves.length>1?" moves":" move"):"Your routine";
   moves.forEach(s=>{const li=document.createElement("li");
-    li.innerHTML="<button class=swap><svg viewBox='0 0 24 24' aria-hidden=true><path d='M7 7l10 10M17 7L7 17'/></svg></button>"+'<span class="thumb">'+thumb(s.m.side?{m:s.m,side:"Right side"}:s)+"</span><span><b></b><small></small></span><span class=len></span>";
+    li.innerHTML="<button class=swap><svg viewBox='0 0 24 24' aria-hidden=true><path d='M3 7.500h3.200c5 0 6.600 9 11.600 9H21M3 16.500h3.200c1.700 0 3-1 4.100-2.400M13.700 9.900c1.100-1.400 2.400-2.400 4.100-2.400H21M18 4.500l3 3-3 3M18 13.500l3 3-3 3'/></svg></button>"+'<span class="thumb">'+thumb(s.m.side?{m:s.m,side:"Right side"}:s)+"</span><span><b></b><small></small></span><span class=len></span>";
     li.querySelector("b").textContent=s.m.n;li.querySelector("small").textContent=(isCore()?CORE.areas[s.m.area]:PARTS[s.m.part])+(s.m.side?", each side":"");
     li.querySelector(".len").textContent=(s.m.side?"2 × ":"")+(s.reps?s.reps+" reps":fmt(s.sec));
     const x=li.querySelector(".swap");x.setAttribute("aria-label","Swap "+s.m.n+" for a similar move");
-    x.onclick=()=>{const m=swapMove(s.m);if(!m){more("Nothing similar fits",isCore()?"Turn on another core area or more equipment above, then tap the x again.":"Turn on more body parts above, then tap the x again.");return}
-      render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true});
-      if(swapMove.around==="other")more("Nothing else like it","So here's a move for another area. Keep tapping the x to see more.");
-      else if(swapMove.around)more("You've seen them all","Those were all the similar moves. Keep tapping the x to go through them again.")};
-    li.dataset.n=s.m.n;$("plan").append(li)});
+    const swap=yes=>{const m=swapMove(s.m,yes);
+      if(!m){const a=swapMove.ask;more(...a==="again"?["You've seen them all","Those were all the moves like this one.","Go through them again"]:a?["No other move like it","Keep "+s.m.n+", or swap it for the closest thing from another area?","Find something similar"]:["Nothing else fits",isCore()?"Turn on another core area or more equipment above, then tap the swap button again.":"Turn on more body parts above, then tap the swap button again.",""],()=>swap(true),()=>removeMove(s.m));return}
+      render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true})};
+    x.onclick=()=>swap();
+    li.dataset.n=s.m.n;$("plan").append(li);slide(li,s)});
+  clearTimeout(undoTimer);$("undo").hidden=true;
   $("swapNote").hidden=!moves.length;
   if(!moves.length)$("plan").innerHTML="<li style='display:block'>Nothing fits. Turn on another area or add time.</li>";
-  $("start").disabled=!moves.length;$("start").textContent="Start "+(isCore()&&S.style!=="time"?"about ":"")+(isCore()&&S.style!=="time"&&swapped.size?Math.round(plan.reduce((a,s)=>a+s.gap+s.est,0)/60):S.mins)+" minutes";
+  $("start").disabled=!moves.length;$("start").textContent="Start "+(removed.size||isCore()&&S.style!=="time"?"about ":"")+(removed.size||isCore()&&S.style!=="time"&&swapped.size?Math.round(plan.reduce((a,s)=>a+s.gap+s.est,0)/60)||1:S.mins)+" minutes";
 }
-const more=(t,d)=>{$("moreTitle").textContent=t;$("moreText").textContent=d;$("more2").showModal?.()};
-$("more2").onclick=()=>$("more2").close(); // a tap anywhere closes it
+// find: the words on the second button, left out when there is nothing to find
+const more=(t,d,find,go,cut)=>{$("moreCut").hidden=!cut;$("moreCut").onclick=cut;$("moreTitle").textContent=t;$("moreText").textContent=d;$("moreFind").hidden=!find;$("moreFind").textContent=find||"";$("moreOk").textContent=find?"Keep this move":"Got it";$("moreFind").onclick=go;$("more2").showModal?.()};
+$("more2").onclick=()=>$("more2").close(); // a tap anywhere else keeps the move
 const setMins=n=>{S.mins=Math.min(30,Math.max(3,n));render()};
 $("less").onclick=()=>setMins(S.mins-1);$("more").onclick=()=>setMins(S.mins+1);
 // Nothing is chosen when the app opens (.pick), so the first thing to do is pick Stretch or Core.
@@ -806,7 +899,7 @@ function go(k){
 function show(){
   const s=plan[i],counting=!!s.reps&&!ready&&!done; // counting: a rep move is running, so there is no countdown
   if(counting)$("clock").innerHTML=s.reps+"<small>reps</small>";else $("clock").textContent=fmt(Math.max(0,Math.ceil(left)));
-  $("status").textContent=done?"Nice work.":paused?"Paused":counting?"Go at your own pace, then tap the check":ready?(!isCore()||!i?"Get into position":s.side==="Right side"?"Switch sides":"Rest, then get into position"):s.m.ph==="pre"||s.m.move?"Keep moving":"Hold and breathe";
+  $("status").textContent=done?"Nice work.":paused?"Paused":counting?"Tap the check when done":ready?(!isCore()||!i?"Get into position":s.side==="Right side"?"Switch sides":"Rest, then get into position"):s.m.ph==="pre"||s.m.move?"Keep moving":"Hold and breathe";
   $("player").classList.toggle("ready",ready&&!done);
   const len=ready?s.gap:s.sec,frac=done||counting?1:Math.min(1,Math.max(0,left/len));
   $("panel").style.setProperty("--left",frac);
@@ -816,7 +909,43 @@ function show(){
   [...$("segs").children].forEach((e,k)=>e.style.setProperty("--w",(done||k<i?100:k>i||ready?0:(1-frac)*100)+"%"));
   const w=done?"Do another":counting&&!paused?"Done":paused?"Resume":"Pause";const p=$("pause");if(p.dataset.w!==w){p.dataset.w=w;p.setAttribute("aria-label",w);p.innerHTML=GLYPH[w]?'<svg class="solid" viewBox="0 0 48 48" aria-hidden="true">'+GLYPH[w]+"</svg>":w}
 }
-function finish(){stopClock();done=true;left=0;$("name").textContent="All done";$("side").hidden=true;$("vols").hidden=true;$("soundMenu").setAttribute("aria-expanded",false);$("count").textContent="";$("player").classList.add("done");$("next").disabled=true;show();$("clock").innerHTML=isCore()&&S.style!=="time"?plan.filter(x=>x.side!=="Right side").length+"<small>moves</small>":fmt(Math.floor(spent))+"<small>total</small>";showSpent();$("spent").hidden=!isCore()||S.style==="time";$("status").textContent=isCore()?"Strong work. Go drink some water.":S.phase==="pre"?"You're warmed up. Go get it.":"Nice work. Go drink some water.";play("wow");release()}
+// ---- the finish: a celebration pose and confetti ----
+// Cutouts with a clear background. Add a line for each new pose; each finish shows the next one.
+const CHEERS=["img/cheer-trophy.webp","img/cheer-buff.webp","img/cheer-proud-tear.webp","img/cheer-mirror.webp","img/cheer-superhero.webp","img/cheer-melted.webp"];
+const nextCheer=()=>CHEERS[(CHEERS.indexOf(S.cheer)+1)%CHEERS.length];
+function cheer(){
+  S.cheer=nextCheer();save();
+  $("cheer").src=S.cheer;confetti();
+}
+let party=0;
+$("start").addEventListener("click",()=>{new Image().src=nextCheer()}); // ready before it is needed
+function confetti(){
+  const c=$("confetti"),W=c.clientWidth,H=c.clientHeight,k=Math.min(2,devicePixelRatio||1),g=c.getContext("2d");c.width=W*k;c.height=H*k;g.scale(k,k);
+  const colors=["#1f7a6c","#7ecdb6","#ffb2be","#f8f4ee","#f58ba0","#ffd98a"],bits=[],R=Math.random;
+  // a pop from behind the character, then one from each bottom corner
+  const pop=(x,y,n,aim,wide,power,wait)=>{for(let i=0;i<n;i++){const a=aim+(R()-.5)*wide,v=power*(.45+R()*.75);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,wait,w:6+R()*7,h:9+R()*8,turn:R()*6.3,spin:(R()-.5)*9,flip:R()*6.3,fast:5+R()*9,c:colors[i%colors.length],round:i%4===0,sway:R()*6.3})}};
+  const u=Math.min(1.35,H/700);
+  pop(W/2,H*.36,90,-Math.PI/2,6.3,820*u,0);pop(-8,H*.8,45,-1.13,.75,1150*u,.18);pop(W+8,H*.8,45,Math.PI+1.13,.75,1150*u,.18);
+  if(calm){ // Reduce Motion is on: the pieces lie still, then go
+    for(const b of bits){g.save();g.translate(R()*W,R()*H*.66);g.rotate(b.turn);g.fillStyle=b.c;if(b.round){g.beginPath();g.arc(0,0,b.w/2,0,6.3);g.fill()}else g.fillRect(-b.w/2,-b.h/2,b.w,b.h);g.restore()}
+    const mine=++party;setTimeout(()=>{if(mine===party)g.clearRect(0,0,W,H)},6000);return;
+  }
+  const me=++party,t0=performance.now();let last=t0;
+  const step=now=>{
+    if(me!==party||$("player").hidden){g.clearRect(0,0,W,H);return}
+    const t=(now-t0)/1000,dt=Math.min(.04,(now-last)/1000);last=now;g.clearRect(0,0,W,H);let on=0;
+    for(const b of bits){
+      if(t<b.wait){on++;continue}
+      const drag=Math.exp(-1.9*dt);b.vx*=drag;b.vy=b.vy*drag+400*dt;b.x+=(b.vx+Math.sin(t*3+b.sway)*26)*dt;b.y+=b.vy*dt;b.turn+=b.spin*dt;b.flip+=b.fast*dt;
+      if(b.y>H+20)continue;on++;
+      g.save();g.translate(b.x,b.y);g.rotate(b.turn);g.scale(1,Math.cos(b.flip));g.globalAlpha=Math.min(1,Math.max(0,(6-t)/1));g.fillStyle=b.c;
+      if(b.round){g.beginPath();g.arc(0,0,b.w/2,0,6.3);g.fill()}else g.fillRect(-b.w/2,-b.h/2,b.w,b.h);g.restore();
+    }
+    if(on&&t<6)requestAnimationFrame(step);else g.clearRect(0,0,W,H);
+  };
+  requestAnimationFrame(step);
+}
+function finish(){stopClock();done=true;left=0;$("name").textContent="All done";$("side").hidden=true;$("vols").hidden=true;$("soundMenu").setAttribute("aria-expanded",false);$("count").textContent="";$("player").classList.add("done");cheer();$("next").disabled=true;show();$("clock").innerHTML=isCore()&&S.style!=="time"?plan.filter(x=>x.side!=="Right side").length+"<small>moves</small>":fmt(Math.floor(spent))+"<small>total</small>";showSpent();$("spent").hidden=!isCore()||S.style==="time";$("status").textContent=isCore()?"Strong work. Go drink some water.":S.phase==="pre"?"You're warmed up. Go get it.":"Nice work. Go drink some water.";play("wow");release()}
 const GLYPH={Pause:'<rect x="12" y="9" width="8" height="30" rx="1.500"/><rect x="28" y="9" width="8" height="30" rx="1.500"/>',Resume:'<path d="M15 10l22 14-22 14z"/>',Done:'<path class="ln" d="M9 25l10 10L39 13"/>'};
 function showSpent(){const t=(done?"Total time ":"")+fmt(Math.floor(spent));if($("spent").textContent!==t)$("spent").textContent=t}
 function tick(){
