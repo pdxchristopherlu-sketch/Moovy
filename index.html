@@ -268,12 +268,12 @@ li>.swap:disabled{opacity:.35}
 .grip{align-self:stretch;display:grid;place-items:center;width:30px;margin:0 -10px 0 -12px;touch-action:none;cursor:grab;color:var(--soft)}
 .grip svg{width:10px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.65}
 #plan li.press{transform:translate(calc(var(--dx)*-1),0) scale(.98);transition:transform .3s}
-#plan li.lift{z-index:3;transform:translate(0,var(--dy)) scale(1.01);transition:transform .09s ease-out;cursor:grabbing}
+#plan li.lift{z-index:3;transform:translate(0,var(--dy)) scale(1.01);transition:transform .16s ease-out;cursor:grabbing}
 #plan li.lift::before{content:"";position:absolute;z-index:-1;inset:-5px -8px;border-radius:22px;background:rgb(238,248,244);box-shadow:inset 0 0 0 1.5px #fff,0 14px 34px rgba(16,60,48,.28)}
 #plan li.lift>*{animation:shake .32s 2}
 @keyframes shake{25%{transform:rotate(-1.4deg)}75%{transform:rotate(1.4deg)}}
 .sorting li:not(.lift){opacity:.55}
-.land{position:absolute;z-index:4;left:0;right:0;height:2.500px;margin-top:-1.250px;border-radius:9px;background:#45ab92;pointer-events:none;transition:top .12s}
+.land{position:absolute;z-index:4;left:0;right:0;height:2.500px;margin-top:-1.250px;border-radius:9px;background:#45ab92;pointer-events:none;transition:top .18s}
 @media (prefers-reduced-motion:reduce){#plan li.lift{transition:none}#plan li.lift>*{animation:none}.land{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
@@ -708,9 +708,9 @@ function removeMove(m){
   undoTimer=setTimeout(()=>$("undo").hidden=true,6000);
 }
 // ---- change the order: hold a move until it lifts, then drag it ----
-// A line shows where it will land. The grip at the right edge lifts it at once; anywhere else takes a short hold,
+// The other rows make room and a line shows where it will land. The grip at the right edge lifts it at once; anywhere else takes a short hold,
 // so a normal swipe still scrolls the page and a sideways one still slides the row.
-const HOLD=380;
+const HOLD=380,ROOM=10; // ROOM: extra space around the held row, for the line
 // put set number `from` in front of set number `to` (a set is one row of the list: both sides of a move stay together)
 function moveSet(from,to){
   const sets=[];plan.forEach(s=>s.side==="Right side"&&sets.length?sets.at(-1).push({...s}):sets.push([{...s}]));
@@ -728,24 +728,27 @@ function lift(li,i){
   const buzz=n=>{try{navigator.vibrate?.(n)}catch(z){}};
   const quiet=e=>{if(li.held&&e.cancelable)e.preventDefault()}; // the page must not scroll under a lifted row
   const place=()=>{
-    const dy=y-y0+scrollY-s0,me=rows[i],mid=me.top+me.h/2+dy;
-    let n=rows.filter((r,k)=>k!==i&&r.top+r.h/2<mid).length;n=n>i?n+1:n; // in front of row n
-    if(n===i+1)n=i;if(n!==to){to=n;buzz(5)}
-    const a=rows[to-1],b=rows[to],at=(to===i?me.top-6:!a?b.top-6:!b?a.top+a.h+6:(a.top+a.h+b.top)/2);ol.lastChild.style.top=at+"px";
-    li.style.setProperty("--dy",Math.max(dy,at+11-me.top)+"px"); // the row hangs just below the line and never covers it
+    // the slot nearest to the finger wins; the other rows slide away to open it, so the held row never covers one
+    const dy=y-y0+scrollY-s0,me=rows[i],gap=rows[1].top-rows[0].top-rows[0].h;
+    const off=j=>(j<=i?rows[j].top:rows[j].top+rows[j].h-me.h)-me.top;
+    let j=0;rows.forEach((r,k)=>{if(Math.abs(off(k)-dy)<Math.abs(off(j)-dy))j=k});
+    const n=j>i?j+1:j;if(n!==to){to=n;buzz(5)}
+    rows.forEach((r,k)=>{if(k!==i)r.li.style.setProperty("--dy",(k>i&&k<=j?-me.h-gap:k<i&&k>=j?me.h+gap:0)+((k>i?k-1:k)>=j?ROOM:0)+"px")});
+    ol.lastChild.style.top=me.top+off(j)-gap/2+"px";
+    li.style.setProperty("--dy",off(j)+6+Math.max(-3,Math.min(6,(dy-off(j))*.2))+"px"); // sits in the gap and leans a little toward the finger
   };
   const roll=()=>{ // near the top or the Start button the page moves along
     if(!li.held)return;const low=$("start").getBoundingClientRect().top-34,v=y<110?(y-110)/9:y>low?(y-low)/7:0;
     if(v){scrollBy(0,Math.max(-12,Math.min(12,v)));place()}raf=requestAnimationFrame(roll)};
   const up=()=>{
     li.classList.remove("press");li.shut();li.held=true;y0=y;s0=scrollY;to=i;
-    rows=[...ol.children].map(e=>({top:e.offsetTop,h:e.offsetHeight})); // the list is their offset parent
+    rows=[...ol.children].map(e=>({li:e,top:e.offsetTop,h:e.offsetHeight})); // the list is their offset parent
     try{li.setPointerCapture(id)}catch(z){}
     const line=document.createElement("i");line.className="land";line.setAttribute("aria-hidden","true");ol.append(line);ol.classList.add("sorting");li.classList.add("lift");
     buzz([18,30,18]);place();raf=requestAnimationFrame(roll)};
   const down=drop=>{
     clearTimeout(timer);li.classList.remove("press");if(!li.held)return;
-    li.held=false;li.slid=performance.now();cancelAnimationFrame(raf);ol.querySelector(".land")?.remove();ol.classList.remove("sorting");li.classList.remove("lift");li.style.removeProperty("--dy");
+    li.held=false;li.slid=performance.now();cancelAnimationFrame(raf);ol.querySelector(".land")?.remove();ol.classList.remove("sorting");li.classList.remove("lift");rows.forEach(r=>r.li.style.removeProperty("--dy"));
     const name=li.dataset.n;if(!drop||!moveSet(i,to))return;
     buzz(12);const at=to>i?to-1:to;render(false);const r=ol.children[at];r.classList.add("fresh");$("said").textContent=name+" is now number "+(at+1)};
   li.addEventListener("pointerdown",e=>{
