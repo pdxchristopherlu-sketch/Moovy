@@ -96,7 +96,7 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 li{display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center}
 li b{display:block;font-weight:600;line-height:1.2}
 li small{font-size:15px;color:var(--soft)}
-li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .thumb{position:relative;display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.8);background:linear-gradient(var(--mint),var(--mint2));border-radius:18px;overflow:hidden;aspect-ratio:5/4}
 .thumb img{position:absolute;inset:0}
 .thumb svg,.thumb img{display:block;width:100%;height:100%;object-fit:cover}
@@ -198,6 +198,18 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
 #saveSteps svg{flex:none;width:46px;height:46px;padding:10px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(28,130,104,.22),0 3px 8px rgba(18,60,50,.12)}
 #saveSteps small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
 #saveSteps li{font-weight:400;white-space:normal}#saveSteps span{min-width:0;white-space:normal}#saveSteps li b{display:inline;font-size:inherit;font-weight:700;white-space:normal}
+/* the button is a 44px tap area; the circle you see is the svg */
+li{position:relative}
+li>.swap{position:absolute;z-index:1;left:-18px;top:calc(50% - 50px);width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:grid;place-items:center;border-radius:50%}
+li>.swap::before,li>.swap::after{display:none}
+li>.swap svg,#swapNote svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+li>.swap svg{width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(28,130,104,.28),0 2px 6px rgba(18,60,50,.22)}
+li>.swap:disabled{opacity:.35}
+#swapNote{margin:-6px 0 4px}#swapNote svg{width:22px;height:22px;padding:4px;vertical-align:-5px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--edge)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fresh{animation:fresh 1.1s}
+@keyframes fresh{from{background:rgba(120,214,180,.55);box-shadow:0 0 0 8px rgba(120,214,180,.55);border-radius:18px}}
+@media (prefers-reduced-motion:reduce){.fresh{animation:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -228,6 +240,8 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
     <section class="forCore" id="gearBox"><div><h2>Equipment</h2><p class="soft">Tap off anything you don't have or don't want to use.</p></div><div class="row" id="gear"></div></section>
     <section>
       <div class="head"><h2 id="planTitle">Your routine</h2><button id="shuffle">Shuffle</button></div>
+      <p class="soft" id="swapNote">Don't like one? Tap its <svg viewBox="0 0 24 24" role="img" aria-label="x"><path d="M7 7l10 10M17 7L7 17"/></svg> to swap it for a different but similar move.</p>
+      <p id="said" class="sr" role="status"></p>
       <ol id="plan"></ol>
       <p class="soft" id="safety"></p>
     </section>
@@ -344,7 +358,7 @@ add("Frog stretch","post","hips",0,1,"On your forearms, slide your knees wide wi
 add("Open books","pre","back",1,1,"Lie with your knees bent and both arms out to one side. Sweep your top arm up and all the way over to open your chest, then close it again.","50,133 63,137 105,139 70,145 90,146 78,144 98,145 128,122 146,140 126,128 142,145","48,130 63,136 105,139 52,112 38,96 78,144 98,145 128,122 146,140 126,128 142,145");
 add("Bench lat stretch","post","back",0,1,"Kneel with elbows on a bench or couch, palms together. Sit your hips back and let your chest sink.","132,120 122,110 92,110 148,111 150,90 146,111 148,90 92,142 62,142 86,142 56,142","118,139 112,126 80,120 144,111 142,90 142,111 140,90 92,142 62,142 86,142 56,142");
 M.at(-1).prop="bench";
-add("Wrist circles","pre","wrists",0,0,"Elbows by your sides, circle your wrists slowly, then switch direction.","100,30 100,43 100,85 78,66 68,54 122,66 132,54 90,115 84,145 110,115 116,145","100,30 100,43 100,85 78,66 90,50 122,66 110,50 90,115 84,145 110,115 116,145");
+add("Wrist circles","pre","wrists",0,0,"Arms straight out to your sides, circle your wrists slowly, then switch direction.","100,30 100,43 100,85 78,66 68,54 122,66 132,54 90,115 84,145 110,115 116,145","100,30 100,43 100,85 78,66 90,50 122,66 110,50 90,115 84,145 110,115 116,145");
 add("Wrist flexor and extensor stretch","post","wrists",1,0,"Arm straight out. Gently pull your fingers down, then up, with the other hand.","100,30 100,43 100,85 116,50 134,50 108,66 128,54 102,115 103,145 98,115 97,145","100,30 100,43 100,85 118,48 140,46 112,62 138,50 102,115 103,145 98,115 97,145");
 
 // ---- core section ----
@@ -352,23 +366,24 @@ add("Wrist flexor and extensor stretch","post","wrists",1,0,"Arm straight out. G
    Moves are the ones the owner kept on 2026-12-29. warm: always first, in every routine.
    lvl 1 easy, 2 medium, 3 hard. side: done once per side. move: keeps moving (otherwise a still hold, never counted in reps).
    pace: loop speed, lower is faster. by: "time", "reps" or "either" in a mixed routine (default: holds time, moving ones reps).
-   reps: {1:,2:,3:} per level, if the usual count doesn't suit. gear: key from CORE.gear, if it needs equipment. prop: drawing from CORE.props.
+   reps: {1:,2:,3:} per level, if the usual count doesn't suit. gear: key from CORE.gear, or a list of keys when it needs them all. w: uses a weight; "weighted" in CORE.areas is not a body area, it says how much to use these. prop: drawing from CORE.props.
    Poses use the same 11 points as the stretches. */
 const CORE={
-  areas:{upper:"Upper abs",lower:"Lower abs",obliques:"Sides (obliques)",deep:"Deep core",back:"Lower back"},
-  // min/max: which move levels are used; rest: seconds between moves; reps: usual count
-  levels:{1:{name:"Easy",note:"longer rests",min:1,max:1,rest:15,reps:8},2:{name:"Medium",note:"a bit of both",min:1,max:2,rest:10,reps:12},3:{name:"Hard",note:"shorter rests",min:2,max:3,rest:5,reps:16}},
+  areas:{upper:"Upper abs",lower:"Lower abs",obliques:"Sides (obliques)",deep:"Deep core",back:"Lower back",weighted:"Weighted"},
+  // min/max: which move levels are used; rest: seconds between moves; restWeighted: seconds right before and after a weighted move; reps: usual count
+  levels:{1:{name:"Easy",note:"longer rests",min:1,max:1,rest:15,restWeighted:60,reps:8},2:{name:"Medium",note:"a bit of both",min:1,max:2,rest:10,restWeighted:45,reps:12},3:{name:"Hard",note:"shorter rests",min:2,max:3,rest:5,restWeighted:30,reps:16}},
   styles:{time:{name:"Timed",note:"follow the clock"},mix:{name:"Mixed",note:"holds timed, rest reps"},reps:{name:"Reps",note:"tap when done"}},
-  gear:{bar:"Pull-up bar",chair:"Captain's chair",cable:"Cable machine",decline:"Decline bench",wheel:"Ab wheel",dumbbell:"Dumbbell",ball:"Stability ball",band:"Glute band"},
+  gear:{bar:"Pull-up bar",chair:"Captain's chair",cable:"Cable machine",decline:"Decline bench",medball:"Medicine ball",wheel:"Ab wheel",dumbbell:"Dumbbell",rotary:"Torso rotation machine",ball:"Stability ball",band:"Glute band"},
   work:30,   // aim for this many seconds per timed move
-  swap:6,    // seconds to change sides, or the level's rest where that is shorter
+  swap:6,    // seconds to change sides
   repSec:3,  // guess per rep, to estimate how long a routine takes
   moves:[
     {"n":"Crunch","area":"upper","lvl":1,"side":0,"floor":1,"move":1,"how":"Knees bent, hands light behind your head. Lift only your shoulder blades off the floor, then lower slowly. Don't pull on your neck.","a":"36,136 49,141 91,142 55,121 34,124 52,120 32,126 109,118 122,145 107,117 118,145","b":"50,119 56,131 91,142 66,112 45,109 64,112 43,111 109,118 122,145 107,117 118,145","pics":{"file":"crunch","n":2}},
     {"n":"Sitting lean back pulses","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"pace":0.5,"by":"time","how":"Sit with your knees bent, lean back halfway and stay there. Make small pulses back and up with a long spine.","a":"60,96 65,108 88,141 86,105 104,116 86,105 101,119 113,125 136,145 111,122 131,145","b":"47,107 54,117 88,141 74,112 93,122 74,111 90,125 113,125 136,145 111,122 131,145","pics":{"file":"lean-back-pulses","n":2}},
     {"n":"V up","area":"upper","lvl":3,"side":0,"floor":1,"move":1,"how":"Lie long. Fold up in the middle, reaching your hands to your shins, then lower slowly.","a":"36,136 49,141 91,142 35,125 14,124 35,125 14,128 121,144 151,142 121,145 151,145","b":"60,90 66,102 86,140 83,90 104,92 81,88 101,95 107,119 126,95 106,118 123,93","pics":{"file":"v-up","n":2}},
     {"n":"Decline crunch","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"gear":"decline","prop":"decline","how":"Hook your feet under the pads and lie back. Curl your shoulders up, then lower slowly.","a":"45,128 57,125 97,111 59,104 42,116 56,104 40,118 122,95 143,117 121,93 140,117","b":"50,96 57,107 97,111 70,90 49,86 68,89 47,88 122,95 143,117 121,93 140,117","pics":{"file":"decline-crunch","n":2}},
-    {"n":"Cable crunch","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"gear":"cable","prop":"cableHigh","how":"Kneel facing the machine with the rope by your head. Curl your ribs toward your hips, then rise slowly. Keep your hips still.","a":"100,62 94,74 82,114 94,53 113,62 94,53 111,65 82,144 52,143 79,144 49,143","b":"132,116 121,109 82,114 129,90 141,107 131,91 139,110 82,144 52,143 79,144 49,143","pics":{"file":"cable-crunch","n":2}},
+    {"n":"Weighted decline crunch","area":"upper","lvl":3,"side":0,"floor":1,"move":1,"w":1,"gear":["decline","medball"],"prop":"declineBall","how":"Hook your feet under the pads, hold the medicine ball against your chest and lie back. Curl your shoulders up, then lower slowly. Pick a light ball first.","a":"45,128 57,125 97,111 51,105 72,104 49,106 70,106 122,95 143,117 121,93 140,117","b":"50,96 57,107 97,111 54,86 74,92 52,87 72,94 122,95 143,117 121,93 140,117","pics":{"file":"weighted-decline-crunch","n":2}},
+    {"n":"Cable crunch","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"w":1,"gear":"cable","prop":"cableHigh","how":"Kneel facing the machine with the rope by your head. Curl your ribs toward your hips, then rise slowly. Keep your hips still.","a":"100,62 94,74 82,114 94,53 113,62 94,53 111,65 82,144 52,143 79,144 49,143","b":"132,116 121,109 82,114 129,90 141,107 131,91 139,110 82,144 52,143 79,144 49,143","pics":{"file":"cable-crunch","n":2}},
     {"n":"Stability ball crunch","area":"upper","lvl":1,"side":0,"floor":1,"move":1,"gear":"ball","prop":"ball","how":"Lie back over the ball with your feet flat. Curl your shoulders up, then lower slowly.","a":"54,91 66,95 106,108 73,75 52,79 70,74 50,81 135,115 140,145 135,115 136,145","b":"75,67 76,80 106,108 89,64 70,56 88,63 68,58 135,115 140,145 135,115 136,145","pics":{"file":"ball-crunch","n":2}},
     {"n":"Glute band crunch","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"gear":"band","prop":"band","how":"Loop the band just above your knees and press your knees apart. Keep that tension while you crunch up and lower.","a":"36,136 49,141 91,142 55,121 34,124 52,120 32,126 110,119 124,145 104,115 107,145","b":"50,119 56,131 91,142 66,112 45,109 64,112 43,111 110,119 124,145 104,115 107,145","pics":{"file":"glute-band-crunch","n":2}},
     {"n":"Flat leg raise","area":"lower","lvl":2,"side":0,"floor":1,"move":1,"how":"Lie flat with your legs long. Lift them to the ceiling, then lower only as far as your lower back stays down.","a":"36,136 49,141 91,142 70,145 90,147 70,144 91,144 121,141 151,136 121,143 151,140","b":"36,136 49,141 89,137 70,145 90,147 70,144 91,144 94,107 95,77 92,107 91,77","pics":{"file":"flat-leg-raise","n":2}},
@@ -385,8 +400,8 @@ const CORE={
     {"n":"Cross body crunch","area":"obliques","lvl":1,"side":0,"floor":1,"move":1,"reps":{"1":12,"2":20,"3":30},"order":[0,1,0,2],"how":"Lie with your feet down. Lift one shoulder and bring that elbow toward the opposite knee as it comes in. Lower, then switch.","a":"36,136 49,141 91,142 55,121 34,124 52,120 32,126 109,118 122,145 107,117 118,145","b":"50,119 56,131 91,142 45,113 66,110 64,112 43,111 109,118 122,145 79,114 108,106","frames":["36,136 49,141 91,142 55,121 34,124 52,120 32,126 109,118 122,145 107,117 118,145","50,119 56,131 91,142 45,113 66,110 64,112 43,111 109,118 122,145 79,114 108,106","50,119 56,131 91,142 66,112 45,109 43,114 64,112 79,114 108,106 107,117 118,145"],"pics":{"file":"cross-body-crunch","n":3,"seq":[1,2,1,3]}},
     {"n":"Oblique crunch","area":"obliques","lvl":1,"side":1,"floor":1,"move":1,"how":"Lie on the side shown, legs long, top hand behind your head. Lift your ribs and both straight legs toward each other, like a sideways V up, then lower.","a":"38,133 51,138 91,142 57,118 36,121 67,151 88,147 121,144 151,143 121,145 151,145","b":"47,107 57,117 91,142 63,97 42,96 65,136 84,145 119,131 145,117 120,133 147,120","pics":{"file":"oblique-crunch","n":2}},
     {"n":"Russian twist","area":"obliques","lvl":2,"side":0,"floor":1,"move":1,"reps":{"1":12,"2":20,"3":30},"order":[0,1,0,2],"how":"Lean back a little with your hands together in front of you. Turn to the right, come back to center, then turn to the left. Lift your heels to make it harder.","a":"100,62 100,75 100,126 82,86 96,102 118,86 104,102 71,118 82,146 129,118 118,146","b":"91,62 95,75 100,126 79,89 65,104 78,88 70,107 71,118 82,146 129,118 118,146","frames":["100,62 100,75 100,126 82,86 96,102 118,86 104,102 71,118 82,146 129,118 118,146","91,62 95,75 100,126 79,89 65,104 78,88 70,107 71,118 82,146 129,118 118,146","108,62 104,75 100,126 120,88 130,107 120,88 135,104 71,118 82,146 129,118 118,146"],"pics":{"file":"russian-twist","n":3,"seq":[1,2,1,3]}},
-    {"n":"Dumbbell side bend","area":"obliques","lvl":1,"side":1,"floor":0,"move":1,"gear":"dumbbell","prop":"dumbbell","how":"Hold the weight on the side shown with that arm straight down, other hand on your hip. Bend sideways at your waist toward the weight, then pull yourself back up tall. Don't lean forward.","a":"100,30 100,43 100,85 90,61 82,81 118,54 112,74 91,113 85,143 109,113 115,143","b":"74,42 82,52 100,88 73,71 66,91 102,57 106,78 87,115 84,145 113,115 116,145","pics":{"file":"dumbbell-side-bend","n":2}},
-    {"n":"Cable twist","area":"obliques","lvl":1,"side":1,"floor":0,"move":1,"gear":"cable","prop":"cableSide","how":"Stand with the machine on the side shown, arms long. Turn your ribs to pull the handle across, then return slowly. Keep your hips still.","a":"97,30 99,43 100,85 78,43 60,54 79,49 60,58 91,113 85,143 109,113 115,143","b":"103,30 101,43 100,85 122,43 140,54 121,49 140,58 91,113 85,143 109,113 115,143","pics":{"file":"cable-twist","n":2}},
+    {"n":"Dumbbell side bend","area":"obliques","lvl":1,"side":1,"floor":0,"move":1,"w":1,"gear":"dumbbell","prop":"dumbbell","how":"Hold the weight on the side shown with that arm straight down, other hand on your hip. Bend sideways at your waist toward the weight, then pull yourself back up tall. Don't lean forward.","a":"100,30 100,43 100,85 90,61 82,81 118,54 112,74 91,113 85,143 109,113 115,143","b":"74,42 82,52 100,88 73,71 66,91 102,57 106,78 87,115 84,145 113,115 116,145","pics":{"file":"dumbbell-side-bend","n":2}},
+    {"n":"Cable twist","area":"obliques","lvl":1,"side":1,"floor":0,"move":1,"w":1,"gear":"cable","prop":"cableSide","how":"Stand with the machine on the side shown, arms long. Turn your ribs to pull the handle across, then return slowly. Keep your hips still.","a":"97,30 99,43 100,85 78,43 60,54 79,49 60,58 91,113 85,143 109,113 115,143","b":"103,30 101,43 100,85 122,43 140,54 121,49 140,58 91,113 85,143 109,113 115,143","pics":{"file":"cable-twist","n":2}},
     {"n":"Side plank","area":"obliques","lvl":2,"side":1,"floor":1,"how":"Lie on the side shown, elbow under your shoulder, legs long. Lift your hips and hold. Drop your bottom knee if you need to.","a":"43,117 55,123 95,140 55,144 34,143 73,112 84,130 125,144 155,144 125,142 155,141","b":"43,116 55,122 96,130 55,143 34,143 57,101 57,80 125,138 155,143 125,137 155,140","pics":{"file":"side-plank","n":1}},
     {"n":"Side plank dips","area":"obliques","lvl":3,"side":1,"floor":1,"move":1,"how":"From a side plank on the side shown, lower your hips toward the floor, then lift them back up.","a":"43,116 55,122 95,138 55,143 34,143 57,101 57,80 125,143 155,144 125,141 155,141","b":"43,116 55,122 95,124 55,143 34,143 57,101 57,80 123,135 152,143 123,134 153,141","pics":{"file":"side-plank-dips","n":2}},
     {"n":"Dead bug","area":"deep","lvl":1,"side":0,"floor":1,"move":1,"warm":1,"reps":{"1":10,"2":16,"3":20},"order":[0,1,0,2],"how":"Arms up, knees over hips. Reach one arm back and straighten the opposite leg, come back to the middle, then switch. Keep your lower back pressed down.","a":"36,136 49,141 91,142 55,121 52,100 53,120 48,100 88,112 118,110 84,113 114,113","b":"36,136 49,141 91,142 35,125 14,124 53,120 48,100 88,112 118,110 121,140 150,134","frames":["36,136 49,141 91,142 55,121 52,100 53,120 48,100 88,112 118,110 84,113 114,113","36,136 49,141 91,142 35,125 14,124 53,120 48,100 88,112 118,110 121,140 150,134","36,136 49,141 91,142 55,121 52,100 35,125 14,124 121,140 150,134 84,113 114,113"],"pics":{"file":"dead-bug","n":3,"seq":[1,2,1,3]}},
@@ -397,7 +412,14 @@ const CORE={
     {"n":"Spider crunches","area":"deep","lvl":2,"side":0,"floor":1,"move":1,"by":"time","reps":{"1":12,"2":20,"3":30},"order":[0,1,0,2],"how":"Top of a push-up. Bring one knee out toward the elbow on the same side, then switch. Keep your hips low.","a":"157,96 145,102 107,118 147,123 147,144 145,123 142,144 80,132 52,143 80,131 52,141","b":"157,96 145,102 107,118 147,123 147,144 145,123 142,144 137,123 108,132 80,132 52,142","frames":["157,96 145,102 107,118 147,123 147,144 145,123 142,144 80,132 52,143 80,131 52,141","157,96 145,102 107,118 147,123 147,144 145,123 142,144 137,123 108,132 80,132 52,142","157,96 145,102 107,118 147,123 147,144 145,123 142,144 80,132 52,142 137,123 108,132"],"pics":{"file":"spider-crunches","n":3,"seq":[1,2,1,3]}},
     {"n":"Superman","area":"back","lvl":1,"side":0,"floor":1,"move":1,"how":"Lie on your front, arms ahead. Lift your arms, chest and legs a little, pause, then lower. Look at the floor.","a":"146,136 133,140 91,142 154,143 175,143 154,144 175,145 61,141 31,143 61,142 31,145","b":"145,122 132,130 91,141 152,125 172,118 153,127 173,121 62,132 33,127 62,134 32,131","pics":{"file":"superman","n":2}},
     {"n":"Reverse plank","area":"back","lvl":2,"side":0,"floor":1,"how":"Sit with your hands under your shoulders, legs long. Lift your hips into a straight line and hold. Keep your neck long.","a":"50,90 55,102 84,133 53,123 53,144 51,123 50,144 114,137 143,144 114,130 140,145","b":"41,95 52,102 91,119 50,123 51,144 49,123 48,144 119,129 146,143 120,126 144,144","pics":{"file":"reverse-plank","n":1}},
-    {"n":"Sit up","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"how":"Knees bent, hands light behind your head. Lift your whole back off the floor until you are sitting tall, then lower slowly.","a":"36,136 49,141 91,142 55,121 34,124 52,120 32,126 109,118 122,145 107,117 118,145","b":"88,87 83,100 91,142 100,88 84,75 100,88 82,77 109,118 122,145 107,117 118,145","pics":{"file":"sit-up","n":2}}
+    {"n":"Sit up","area":"upper","lvl":2,"side":0,"floor":1,"move":1,"how":"Knees bent, hands light behind your head. Lift your whole back off the floor until you are sitting tall, then lower slowly.","a":"36,136 49,141 91,142 55,121 34,124 52,120 32,126 109,118 122,145 107,117 118,145","b":"88,87 83,100 91,142 100,88 84,75 100,88 82,77 109,118 122,145 107,117 118,145","pics":{"file":"sit-up","n":2}},
+    {"n":"Torso rotation machine","area":"obliques","lvl":2,"side":1,"floor":0,"move":1,"w":1,"gear":"rotary","prop":"rotary","how":"Sit tall and hug the pads. Turn your ribs toward the side shown, pause, then return slowly. Keep your hips and knees still.","a":"108,48 105,62 100,112 105,83 126,80 126,65 116,84 71,119 84,146 129,119 116,146","b":"92,48 95,62 100,112 74,65 84,84 95,83 74,80 71,119 84,146 129,119 116,146","pics":{"file":"torso-rotation","n":2}},
+    {"n":"Weighted Russian twist","area":"obliques","lvl":3,"side":0,"floor":1,"move":1,"w":1,"gear":"medball","prop":"medball","reps":{"1":12,"2":20,"3":30},"order":[0,1,0,2],"how":"Lean back a little and hold the medicine ball in front of you. Turn it to the right, come back to center, then turn it to the left. Move the ball with your ribs, not just your arms.","a":"100,62 100,75 100,126 82,86 96,102 118,86 104,102 71,118 82,146 129,118 118,146","b":"91,62 95,75 100,126 79,89 65,104 78,88 70,107 71,118 82,146 129,118 118,146","frames":["100,62 100,75 100,126 82,86 96,102 118,86 104,102 71,118 82,146 129,118 118,146","91,62 95,75 100,126 79,89 65,104 78,88 70,107 71,118 82,146 129,118 118,146","108,62 104,75 100,126 120,88 130,107 120,88 135,104 71,118 82,146 129,118 118,146"],"pics":{"file":"weighted-russian-twist","n":3,"seq":[1,2,1,3]}},
+    {"n":"Pallof press","area":"deep","lvl":1,"side":1,"floor":0,"move":1,"w":1,"pace":1.82,"reps":{"1":6,"2":8,"3":10},"gear":"cable","prop":"cableBack","how":"Stand with the machine at your side (as shown) and hold the handle close to your chest. Take 2 seconds to press it straight out, then 2 seconds to bring it back in. Don't let the cable turn you.","a":"88,30 87,43 86,87 107,36 102,56 107,38 100,58 94,116 92,146 89,117 82,146","b":"88,30 87,43 86,87 108,43 127,52 108,42 125,54 94,116 92,146 89,117 82,146","pics":{"file":"pallof-press","n":2}},
+    {"n":"Cable woodchop","area":"obliques","lvl":2,"side":1,"floor":0,"move":1,"w":1,"gear":"cable","prop":"cableTop","how":"Stand with the machine on the side shown, pulley up high. Pull the handle down and across to your opposite hip, turning as you go, then return slowly.","a":"95,30 98,43 100,85 86,26 66,20 87,25 68,17 91,113 85,143 109,113 115,143","b":"107,33 103,46 100,85 117,61 129,79 116,62 127,80 91,113 85,143 109,113 115,143","pics":{"file":"cable-woodchop","n":2}},
+    {"n":"Weighted dead bug","area":"deep","lvl":2,"side":0,"floor":1,"move":1,"w":1,"gear":"dumbbell","prop":"dumbbells","reps":{"1":10,"2":16,"3":20},"order":[0,1,0,2],"how":"Hold a light dumbbell in each hand, arms up, knees over hips. Reach one arm back and straighten the opposite leg, come back to the middle, then switch. Keep your lower back pressed down.","a":"36,136 49,141 91,142 55,121 52,100 53,120 48,100 88,112 118,110 84,113 114,113","b":"36,136 49,141 91,142 35,125 14,124 53,120 48,100 88,112 118,110 121,140 150,134","frames":["36,136 49,141 91,142 55,121 52,100 53,120 48,100 88,112 118,110 84,113 114,113","36,136 49,141 91,142 35,125 14,124 53,120 48,100 88,112 118,110 121,140 150,134","36,136 49,141 91,142 55,121 52,100 35,125 14,124 121,140 150,134 84,113 114,113"],"pics":{"file":"weighted-dead-bug","n":3,"seq":[1,2,1,3]}},
+    {"n":"Weighted sit up","area":"upper","lvl":3,"side":0,"floor":1,"move":1,"w":1,"gear":"medball","prop":"medball","how":"Knees bent, medicine ball held against your chest. Lift your whole back off the floor until you are sitting tall, then lower slowly.","a":"36,136 49,141 91,142 45,120 66,122 43,121 64,124 109,118 122,145 107,117 118,145","b":"88,87 83,100 91,142 100,87 101,108 101,89 99,110 109,118 122,145 107,117 118,145","pics":{"file":"weighted-sit-up","n":2}},
+    {"n":"Suitcase carry","area":"obliques","lvl":1,"side":1,"floor":0,"move":1,"w":1,"by":"time","pace":0.8,"gear":"dumbbell","prop":"dumbbell","reps":{"1":20,"2":30,"3":40},"how":"Hold one heavy dumbbell on the side shown and walk slowly, or march on the spot. Stand tall and don't lean. Each step counts as one rep.","a":"100,30 99,43 98,87 98,64 100,85 93,63 94,84 108,115 115,144 92,116 82,145","b":"100,30 99,43 98,87 98,64 100,85 93,63 94,84 92,116 82,145 108,115 115,144","pics":{"file":"suitcase-carry","n":2}}
   ]
 };
 /* Equipment, drawn from the pose so it moves with the figure. q is the 11 pose points. Returns [behind the figure, in front of it]. */
@@ -406,10 +428,16 @@ CORE.props={
   bar:()=>[`<path d="M60 8H140" ${CORE_LINE.replace('width="3"','width="5"')}/>`,""],
   chair:()=>[`<path d="M70 100V148M52 148H112" ${CORE_LINE}/><rect x="66" y="34" width="9" height="66" rx="3" ${CORE_GREY}/><rect x="76" y="67" width="38" height="7" rx="3" ${CORE_GREY}/>`,""],
   decline:()=>[`<path d="M40 139V148M118 112V148M146 126L132 107" ${CORE_LINE}/><path d="M32 142L122 110" fill="none" stroke="var(--soft)" stroke-width="8" stroke-linecap="round"/><circle cx="146" cy="109" r="5" ${CORE_GREY}/>`,""],
+  declineBall:q=>[CORE.props.decline()[0],`<circle cx="${q[4][0]}" cy="${q[4][1]}" r="9" fill="#e8825a" stroke="var(--soft)" stroke-width="2"/>`],
   ball:()=>[`<circle cx="86" cy="124" r="25" ${CORE_GREY}/>`,""],
   cableHigh:q=>[`<rect x="168" y="10" width="12" height="139" rx="3" ${CORE_GREY}/><path d="M168 20L${q[4]}" ${CORE_LINE.replace('width="3"','width="2"')}/>`,""],
   cableSide:q=>[`<rect x="8" y="10" width="12" height="139" rx="3" ${CORE_GREY}/><path d="M20 54L${q[4]}" ${CORE_LINE.replace('width="3"','width="2"')}/>`,""],
   dumbbell:q=>{const[x,y]=q[4];return["",`<path d="M${x-9} ${y+3}H${x+9}" ${CORE_LINE}/><rect x="${x-13}" y="${y-4}" width="6" height="14" rx="2" ${CORE_GREY}/><rect x="${x+7}" y="${y-4}" width="6" height="14" rx="2" ${CORE_GREY}/>`]},
+  dumbbells:q=>["",CORE.props.dumbbell(q)[1]+CORE.props.dumbbell([0,0,0,0,q[6]])[1]],
+  medball:q=>["",`<circle cx="${(q[4][0]+q[6][0])/2}" cy="${(q[4][1]+q[6][1])/2}" r="10" fill="#5b6670" stroke="var(--soft)" stroke-width="2"/>`],
+  rotary:q=>[`<rect x="94" y="20" width="12" height="128" rx="3" ${CORE_GREY}/><rect x="72" y="120" width="56" height="9" rx="4" ${CORE_GREY}/>`,`<path d="M${q[4]}L${q[6]}" ${CORE_LINE.replace('width="3"','width="9"')}/>`],
+  cableBack:q=>[`<rect x="22" y="10" width="12" height="139" rx="3" ${CORE_GREY}/><path d="M34 54L${q[4]}" ${CORE_LINE.replace('width="3"','width="2"')}/>`,""],
+  cableTop:q=>[`<rect x="8" y="10" width="12" height="139" rx="3" ${CORE_GREY}/><path d="M20 14L${q[4]}" ${CORE_LINE.replace('width="3"','width="2"')}/>`,""],
   wheel:q=>[`<circle cx="${q[4][0]}" cy="139" r="10" ${CORE_GREY}/>`,""],
   band:q=>{const m=(a,b)=>[b[0]+(a[0]-b[0])*.25,b[1]+(a[1]-b[1])*.25+1],a=m(q[2],q[7]),b=m(q[2],q[9]);return["",`<path d="M${a}L${b}" fill="none" stroke="#d6336c" stroke-width="9" stroke-linecap="round"/>`]}
 };
@@ -421,34 +449,37 @@ CORE.poseAt=(m,anim)=>{
   const o=m.order||m.frames.map((_,k)=>k),k=Math.floor(x);
   return mix(m.frames[o[k%o.length]],m.frames[o[(k+1)%o.length]],ease(x-k));
 };
-// o: {mins, level: 1-3, style: "time"|"mix"|"reps", areas: {upper:0|1|2,...} (skip, normal, focus), gear: {bar:true,...}}
+// o: {mins, level: 1-3, style: "time"|"mix"|"reps", areas: {upper:0|1|2,...} (skip, normal, focus; "weighted" too), gear: {bar:true,...}}
 // Returns [{m,side,gap,est, sec or reps}]. est is seconds of work. A timed routine fills the time exactly; reps make it approximate.
 function buildCore(o){
-  const L=CORE.levels[o.level],total=o.mins*60,swap=Math.min(CORE.swap,L.rest),got={},coin={};
+  const L=CORE.levels[o.level],swap=Math.min(CORE.swap,L.rest),total=o.mins*60,got={},coin={};
   const byReps=m=>!!m.move&&(o.style==="reps"||o.style==="mix"&&(m.by==="either"?coin[m.n]??=Math.random()<.5:m.by!=="time"));
   const reps=m=>m.reps?.[o.level]??L.reps;
   const est=m=>byReps(m)?Math.round(reps(m)*CORE.repSec*(m.pace||1)):CORE.work;
-  const cost=m=>m.side?2*est(m)+L.rest+swap:est(m)+L.rest;
-  const usable=CORE.moves.filter(m=>!m.warm&&o.areas[m.area]>0&&(!m.gear||o.gear?.[m.gear])&&(o.style!=="reps"||m.move));
+  // the warm-up is on the floor, so floor moves come next and standing ones last in each round: less getting up and down
+  const order=x=>[...x].sort((a,b)=>a.round-b.round||b.m.floor-a.m.floor);
+  const rest=(m,before)=>m.w||before?.w?L.restWeighted:L.rest;
+  const length=x=>order(x).reduce((a,{m},i,all)=>a+rest(m,all[i-1]?.m)+est(m)*(m.side?2:1)+(m.side?swap:0),0);
+  // weighted: 0 leaves weighted moves out, 2 picks more of them. On its own, with every body area skipped, it means weighted moves only.
+  const w=o.areas.weighted??1,only=w>0&&Object.keys(CORE.areas).every(a=>a==="weighted"||!o.areas[a]);
+  const usable=CORE.moves.filter(m=>!m.warm&&(only?m.w:o.areas[m.area]>0&&(w||!m.w))&&[m.gear||[]].flat().every(g=>o.gear?.[g])&&(o.style!=="reps"||m.move));
   // the chosen level's moves in each area, or the nearest ones where an area has none
   const pool=Object.keys(CORE.areas).flatMap(a=>{const all=usable.filter(m=>m.area===a),f=x=>x.length&&x;
     return f(all.filter(m=>m.lvl>=L.min&&m.lvl<=L.max))||f(all.filter(m=>m.lvl<L.min))||all.filter(m=>m.lvl===L.max+1)});
-  if(!Object.values(o.areas).some(v=>v>0))return[];
+  if(!pool.length)return[];
   const warm=CORE.moves.filter(m=>m.warm),picked=warm.map(m=>({m,round:-1}));
-  let used=warm.reduce((a,m)=>a+cost(m),0),round=new Set(),lap=0;
+  let round=new Set(),lap=0;
   while(pool.length){
     if(pool.every(m=>round.has(m))){round=new Set();lap++}
-    const last=picked.at(-1)?.m,fits=pool.filter(m=>used+cost(m)<=total+15);
+    const last=picked.at(-1)?.m,fits=pool.filter(m=>length([...picked,{m,round:lap}])<=total+15);
     // best choice first: something new from another area, then anything new, then a repeat
     const c=[m=>!round.has(m)&&m.area!==last?.area,m=>!round.has(m),m=>m!==last,()=>true].map(f=>fits.filter(f)).find(x=>x.length);
     if(!c)break;
-    const w=c.map(m=>(o.areas[m.area]===2?4:1)*(m.lvl===+o.level?2:1)/Math.pow(1+(got[m.area]||0),2));
-    let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while((r-=w[k])>0&&k<c.length-1)k++;
-    const m=c[k];picked.push({m,round:lap});round.add(m);got[m.area]=(got[m.area]||0)+1;used+=cost(m);
+    const odds=c.map(m=>(o.areas[m.area]===2?4:1)*(m.w&&w===2?4:1)*(m.lvl===+o.level?2:1)/Math.pow(1+(got[m.area]||0),2));
+    let r=Math.random()*odds.reduce((a,b)=>a+b,0),k=0;while((r-=odds[k])>0&&k<c.length-1)k++;
+    const m=c[k];picked.push({m,round:lap});round.add(m);got[m.area]=(got[m.area]||0)+1;
   }
-  // the warm-up is on the floor, so floor moves come next and standing ones last in each round: less getting up and down
-  picked.sort((a,b)=>a.round-b.round||b.m.floor-a.m.floor);
-  const steps=picked.flatMap(({m})=>(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,gap:side==="Right side"?swap:L.rest,est:est(m),...(byReps(m)?{reps:reps(m)}:{})})));
+  const steps=order(picked).flatMap(({m},i,all)=>(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,gap:side==="Right side"?swap:rest(m,all[i-1]?.m),est:est(m),...(byReps(m)?{reps:reps(m)}:{})})));
   // share the leftover seconds between the timed moves
   const timed=steps.filter(s=>!s.reps);
   if(timed.length){
@@ -480,7 +511,59 @@ const save=()=>{try{localStorage.setItem("lazystretch",JSON.stringify(S))}catch(
 
 const GAP=6; // seconds to get into position, per side
 let plan=[];
+// ---- swap one move in the routine for a similar one (the x in the list) ----
+// Same muscle group first, then a neighbouring one. Never a move that was swapped out of this routine, and one that is
+// already in it only when nothing else is left in a long routine that repeats moves anyway, and then not back to back.
+const NEAR={neck:"shoulders",shoulders:"chest neck",chest:"shoulders back",back:"core chest",core:"back hips",hips:"glutes quads",glutes:"hips hams",quads:"hips hams",hams:"glutes calves",calves:"hams quads",wrists:"shoulders",
+  upper:"lower deep",lower:"upper deep",obliques:"deep upper",deep:"lower upper",back2:"deep obliques"};
+let swapped=new Set(); // names taken out of this routine; a new routine starts fresh
+// is this move counted in reps? `was` is the step it replaces
+const repsFor=(m,was)=>isCore()&&!!m.move&&(S.style==="reps"||S.style==="mix"&&(m.by==="either"?!!was.reps:m.by!=="time"));
+// the routine with `old` replaced by m: 30 seconds for timed steps, and the rests that fit the new order
+function lay(old,m){
+  const core=isCore(),L=CORE.levels[S.level],n=m.reps?.[S.level]??L.reps;
+  const p=plan.flatMap(s=>{
+    if(s.m!==old)return[{...s,...(s.reps?{}:{est:30,sec:30})}];if(s.side==="Right side")return[];
+    const r=repsFor(m,s)?{reps:n,est:Math.round(n*CORE.repSec*(m.pace||1))}:{est:30,sec:30};
+    return(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,...r}))});
+  p.forEach((s,k)=>{const before=p[k-1]?.m;s.gap=!core?GAP:s.side==="Right side"?Math.min(CORE.swap,L.rest):(s.m.w||before?.w)&&L.restWeighted||L.rest});
+  return p;
+}
+function similar(old){
+  const inPlan=new Set(plan.map(s=>s.m.n)),core=isCore(),L=CORE.levels[S.level];
+  const w=S.areas.weighted??1,onlyW=core&&w>0&&Object.keys(CORE.areas).every(a=>a==="weighted"||!S.areas[a]);
+  const ok=core?m=>(onlyW?m.w:S.areas[m.area]>0&&(w||!m.w))&&[m.gear||[]].flat().every(g=>S.gear[g])&&(S.style!=="reps"||m.move)&&m.lvl>=L.min&&m.lvl<=L.max
+    :m=>m.ph===S.phase&&S.parts[m.part]>0;
+  const all=(core?CORE.moves:M).filter(m=>m!==old&&!swapped.has(m.n)&&ok(m)),fresh=all.filter(m=>!inPlan.has(m.n));
+  const beside=new Set(plan.flatMap((s,k)=>s.m===old?[plan[k-1]?.m,plan[k+1]?.m]:[])),one=plan.filter(s=>s.side!=="Right side"),again=one.length===inPlan.size?[]:all.filter(m=>inPlan.has(m.n)&&!m.must&&!m.warm&&!beside.has(m));
+  const near=NEAR[core&&old.part==="back"?"back2":old.part].split(" ");
+  // of those, like for like: close to the chosen length, weighted for weighted, and no extra getting up and down
+  const want=S.mins*60,sum=p=>p.reduce((a,s)=>a+s.gap+s.est,0),now=sum(plan);
+  const cost=m=>{
+    const p=lay(old,m),t=sum(p),timed=p.filter(s=>!s.reps).length;
+    // too long rests would leave no time to work (or run well over, when reps are counted)
+    if(timed===p.length?(want-t)/timed+30<18:t>Math.max(now,want+30))return Infinity;
+    return Math.round(Math.abs(t-want)/20)+(!!m.floor!==!!old.floor)+3*(!!m.w!==!!old.w)};
+  for(const[list,parts]of[[fresh,[old.part]],[fresh,near],[again,[old.part]],[again,near]]){
+    const c=list.filter(m=>parts.includes(m.part)),price=c.map(cost),low=Math.min(...price),best=c.filter((m,k)=>price[k]===low);
+    if(low<Infinity)return best[Math.floor(Math.random()*best.length)];
+  }
+}
+function swapMove(old){
+  const m=similar(old);if(!m)return false;
+  const total=plan.reduce((a,s)=>a+s.gap+s.est,0);
+  swapped.add(old.n);
+  plan=lay(old,m);
+  // the workout keeps its length: the timed moves share what is left
+  const timed=plan.filter(s=>!s.reps),mixed=timed.length<plan.length;
+  const work=total-plan.reduce((a,s)=>a+s.gap+(s.reps?s.est:0),0);
+  const share=(list,sum)=>{if(!list.length)return;let b=Math.floor(sum/list.length),x=sum-b*list.length;if(mixed){b=Math.min(45,Math.max(20,b));x=0}list.forEach(s=>s.est=s.sec=b+(x-->0?1:0))};
+  const must=timed.filter(s=>s.m.must),rest=timed.filter(s=>!s.m.must);
+  if(must.length&&rest.length&&work/timed.length<30){must.forEach(s=>s.est=s.sec=30);share(rest,work-30*must.length)}else share(timed,work);
+  return m;
+}
 function build(){
+  swapped.clear();
   if(isCore()){plan=buildCore(S);return}
   const all=M.filter(m=>m.ph===S.phase&&S.parts[m.part]>0),pool=all.filter(m=>!m.must);
   const total=S.mins*60, hold=30, picked=[], got={};
@@ -522,7 +605,8 @@ function render(rebuild=true){
   $("setup").classList.toggle("pick",!S.mode);$("step2").hidden=!S.mode;document.querySelector(".time").hidden=!S.mode;
   $("modeStretch").setAttribute("aria-pressed",S.mode==="stretch");$("modeCore").setAttribute("aria-pressed",isCore());
   document.querySelectorAll(".forStretch").forEach(e=>e.hidden=isCore());document.querySelectorAll(".forCore").forEach(e=>e.hidden=!isCore());
-  Object.entries(CORE.levels).forEach(([k,l])=>chip($("levels"),"<span>"+l.name+"</span><small>"+l.rest+" sec rest</small>",S.level===+k,()=>{S.level=+k;render()}));
+  const heavy=S.areas.weighted>0&&CORE.moves.some(m=>m.w&&[m.gear||[]].flat().every(g=>S.gear[g]));
+  Object.entries(CORE.levels).forEach(([k,l])=>chip($("levels"),"<span>"+l.name+"</span><small>"+l.rest+" sec rest"+(heavy?"<br>"+l.restWeighted+" weighted":"")+"</small>",S.level===+k,()=>{S.level=+k;render()}));
   Object.entries(CORE.styles).forEach(([k,l])=>chip($("styles"),"<span>"+l.name+"</span><small>"+l.note+"</small>",S.style===k,()=>{S.style=k;render()}));
   Object.entries(CORE.areas).forEach(([k,t],n)=>{const v=S.areas[k];const b=chip($("areas"),icon(v)+"<span>"+t.replace("&","&amp;")+"</span>",null,()=>{S.areas[k]=v===1?2:v===2?0:1;render();$("areas").children[n].focus()},"part");b.dataset.v=v;b.setAttribute("aria-label",t+": "+["skip","normal","focus"][v])});
   Object.entries(CORE.gear).forEach(([k,t],n)=>chip($("gear"),'<svg viewBox="0 0 24 24" aria-hidden="true">'+(S.gear[k]?'<path d="M5 13l5 5 9-11"/>':ICON[0])+"</svg><span>"+t+"</span>",!!S.gear[k],()=>{S.gear[k]=!S.gear[k];render();$("gear").children[n].focus()},"gear"));
@@ -533,11 +617,16 @@ function render(rebuild=true){
   const moves=plan.filter(s=>s.side!=="Right side");
   $("planTitle").textContent=moves.length?"Your routine, "+moves.length+(moves.length>1?" moves":" move"):"Your routine";
   moves.forEach(s=>{const li=document.createElement("li");
-    li.innerHTML='<span class="thumb">'+thumb(s.m.side?{m:s.m,side:"Right side"}:s)+"</span><span><b></b><small></small></span><span></span>";
+    li.innerHTML="<button class=swap><svg viewBox='0 0 24 24' aria-hidden=true><path d='M7 7l10 10M17 7L7 17'/></svg></button>"+'<span class="thumb">'+thumb(s.m.side?{m:s.m,side:"Right side"}:s)+"</span><span><b></b><small></small></span><span class=len></span>";
     li.querySelector("b").textContent=s.m.n;li.querySelector("small").textContent=(isCore()?CORE.areas[s.m.area]:PARTS[s.m.part])+(s.m.side?", each side":"");
-    li.lastChild.textContent=(s.m.side?"2 × ":"")+(s.reps?s.reps+" reps":fmt(s.sec));$("plan").append(li)});
+    li.querySelector(".len").textContent=(s.m.side?"2 × ":"")+(s.reps?s.reps+" reps":fmt(s.sec));
+    const x=li.querySelector(".swap");x.setAttribute("aria-label","Swap "+s.m.n+" for a similar move");
+    x.onclick=()=>{const m=swapMove(s.m);if(!m){x.disabled=true;li.querySelector("small").textContent="Nothing similar left to swap in";$("said").textContent="Nothing similar left for "+s.m.n;return}
+      render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true})};
+    li.dataset.n=s.m.n;$("plan").append(li)});
+  $("swapNote").hidden=!moves.length;
   if(!moves.length)$("plan").innerHTML="<li style='display:block'>Nothing fits. Turn on another area or add time.</li>";
-  $("start").disabled=!moves.length;$("start").textContent="Start "+(isCore()&&S.style!=="time"?"about ":"")+S.mins+" minutes";
+  $("start").disabled=!moves.length;$("start").textContent="Start "+(isCore()&&S.style!=="time"?"about ":"")+(isCore()&&S.style!=="time"&&swapped.size?Math.round(plan.reduce((a,s)=>a+s.gap+s.est,0)/60):S.mins)+" minutes";
 }
 const setMins=n=>{S.mins=Math.min(30,Math.max(3,n));render()};
 $("less").onclick=()=>setMins(S.mins-1);$("more").onclick=()=>setMins(S.mins+1);
@@ -551,7 +640,7 @@ $("shuffle").onclick=()=>render();
 /* Stretches with 3D pictures: name -> file name. Files are pics/<file>-1.webp (start) and -2.webp (finish).
    One-sided stretches use <file>-left and <file>-right. Never flip a picture: the wristband marks the character's right arm.
    Anything not listed, or that fails to load, keeps the stick figure. */
-const PICS={"Neck full circles":"neck-full-circles","Arm circles":"arm-circles","Chest openers":"chest-openers","Cat cow":"cat-cow","Torso twists":"torso-twists","Forward leg swings":"forward-leg-swings","Side leg swings":"side-leg-swings","Walking knee hugs":"walking-knee-hugs","Butt kicks":"butt-kicks","Bodyweight good mornings":"bodyweight-good-mornings","Bodyweight squats":"bodyweight-squats","Lunge and side bend":"lunge-and-side-bend","Calf raises":"calf-raises","World's greatest stretch":"worlds-greatest-stretch","Hamstring sweeps":"hamstring-sweeps","Standing ankle twists":"standing-ankle-twists","Side neck stretch":"side-neck-stretch","Cross-body shoulder":"cross-body-shoulder","Overhead triceps":"overhead-triceps","Hands-behind chest opener":"hands-behind-chest-opener","Child's pose":"childs-pose","Standing side bend":"standing-side-bend","Cobra":"cobra","Figure four":"figure-four","Low lunge hip flexor":"low-lunge-hip-flexor","Butterfly":"butterfly","Box quad stretch":"box-quad-stretch","Middle split":"middle-split","Middle split to left leg":"middle-split-to-left-leg","Middle split to right leg":"middle-split-to-right-leg","Seated forward fold":"seated-forward-fold","Downward dog":"downward-dog","90/90 hip switches":"90-90-hip-switches","Deep squat hold":"deep-squat-hold","Frog stretch":"frog-stretch","Open books":"open-books","Bench lat stretch":"bench-lat-stretch"};
+const PICS={"Neck full circles":"neck-full-circles","Arm circles":"arm-circles","Chest openers":"chest-openers","Cat cow":"cat-cow","Torso twists":"torso-twists","Forward leg swings":"forward-leg-swings","Side leg swings":"side-leg-swings","Walking knee hugs":"walking-knee-hugs","Butt kicks":"butt-kicks","Bodyweight good mornings":"bodyweight-good-mornings","Bodyweight squats":"bodyweight-squats","Lunge and side bend":"lunge-and-side-bend","Calf raises":"calf-raises","World's greatest stretch":"worlds-greatest-stretch","Hamstring sweeps":"hamstring-sweeps","Standing ankle twists":"standing-ankle-twists","Side neck stretch":"side-neck-stretch","Cross-body shoulder":"cross-body-shoulder","Overhead triceps":"overhead-triceps","Hands-behind chest opener":"hands-behind-chest-opener","Child's pose":"childs-pose","Standing side bend":"standing-side-bend","Cobra":"cobra","Figure four":"figure-four","Low lunge hip flexor":"low-lunge-hip-flexor","Butterfly":"butterfly","Box quad stretch":"box-quad-stretch","Middle split":"middle-split","Middle split to left leg":"middle-split-to-left-leg","Middle split to right leg":"middle-split-to-right-leg","Seated forward fold":"seated-forward-fold","Downward dog":"downward-dog","90/90 hip switches":"90-90-hip-switches","Deep squat hold":"deep-squat-hold","Frog stretch":"frog-stretch","Open books":"open-books","Bench lat stretch":"bench-lat-stretch","Wrist circles":"wrist-circles","Wrist flexor and extensor stretch":"wrist-flexor-and-extensor-stretch"};
 const loaded={};
 /* What to show for a step: file name and picture numbers in playing order.
    Stretches: PICS above, always 1 (start) and 2 (finish).
