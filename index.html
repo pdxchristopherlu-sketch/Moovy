@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#b3ccc3">
+<meta name="theme-color" content="#bad5cb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,7 +32,7 @@
 html,body{height:100%}
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 /* app feel: no text selection, double-tap zoom or page bounce */
-body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none;color-scheme:light;background:var(--sheet);color:var(--ink);font:400 16px/1.45 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none;color-scheme:light;background:#bad5cb;color:var(--ink);font:400 16px/1.45 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}h1,h2{text-wrap:balance}
 h2{font-size:20px;font-weight:700;line-height:1.2}
@@ -40,14 +40,19 @@ h2{font-size:20px;font-weight:700;line-height:1.2}
 section{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 
-/* Liquid glass: nearly clear, bright rim where light catches the top left and bottom right, soft lens shading inside.
+/* Clear glass, after the owner's reference: one hairline of light around the edge, what is behind shows through, a faint shadow.
    --c is the tint, --a how solid it is. */
-button{--c:255,255,255;--a:.22;--rim:rgba(80,130,114,.38);position:relative;font:600 16px/1.2 var(--font);color:var(--ink);cursor:pointer;min-height:46px;padding:10px 18px;border-radius:99px;border:0;
-background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,rgba(255,255,255,.35)),rgba(var(--c),var(--a));
-box-shadow:0 0 0 .75px var(--rim),0 8px 20px -6px rgba(30,85,70,.3),0 1px 3px rgba(30,85,70,.12),inset 0 0 12px rgba(255,255,255,.55),inset 0 -6px 12px -6px rgba(50,120,98,.32),inset 0 6px 10px -7px rgba(50,120,98,.22);
--webkit-backdrop-filter:blur(3px) saturate(1.35) brightness(1.04);backdrop-filter:blur(3px) saturate(1.35) brightness(1.04);transition:transform .32s cubic-bezier(.3,2,.5,1)}
-/* the lit rim */
-button::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;background:linear-gradient(135deg,#fff 12%,rgba(255,255,255,.15) 38%,rgba(255,255,255,.1) 62%,#fff 90%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.waves{position:absolute;inset:0;z-index:-1;background:url(img/waves.webp) 0 0/100% auto}
+button,#bar,#ball,#saveBtn,.orb,#side{--c:255,255,255;--a:.2;position:relative;color:var(--ink);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2)),rgba(var(--c),var(--a));box-shadow:0 10px 26px rgba(16,60,48,.13),0 2px 5px rgba(16,60,48,.07);-webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2)}
+button{font:600 16px/1.2 var(--font);cursor:pointer;min-height:46px;padding:10px 18px;border-radius:99px;border:0;transition:transform .32s cubic-bezier(.3,2,.5,1)}
+button::before,#bar::before,#ball::before,#saveBtn::before,.orb::before,#side::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.75),inset 1.2px 1.2px 1px #fff,inset -1px -1px 1px #fff,inset 0 0 14px rgba(255,255,255,.3)}
+/* .lens is filled in by glass.js */
+.lens{position:absolute!important;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;filter:saturate(1.15) brightness(1.04)}
+.lens i{position:absolute;inset:0;border-radius:inherit;background-image:url(img/waves.webp)}
+.lens i+i{padding:11px;filter:blur(1.2px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lens::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2)),rgba(var(--c),var(--a))}
+#modeStretch,#modeCore,#bar,#ball{isolation:isolate}
+svg.solid{fill:currentColor;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;display:block}.solid .ln{fill:none;stroke-width:6.5}
 button>*{position:relative}
 button:hover{transform:translateY(-1px) scale(1.02)}
 button:active{transform:scale(.92,.88);transition-duration:.06s}
@@ -64,8 +69,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bor
 
 /* setup */
 .hero h1 img{display:block;width:min(60%,225px);height:auto;margin:4px auto 14px}
+#setup{position:relative;isolation:isolate}
 .hero{overflow:hidden}
-.field{position:relative;overflow:hidden;background:linear-gradient(var(--mint),var(--mint2));padding:16px 20px 46px}
+.field{position:relative;overflow:hidden;padding:16px 20px 46px}
+#setup:not(.pick) .field{clip-path:inset(0 0 28px)} /* the see-through sheet overlaps this strip */
 .field>img{position:absolute;right:2px;bottom:-62px;width:206px;height:auto}
 h2>b{display:inline-block;margin-right:6px;padding:3px 11px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;vertical-align:2px}
 .switch{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -77,7 +84,7 @@ h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--soft)}
 .time label{display:block;font:400 88px/.9 var(--blob);font-variant-numeric:tabular-nums;white-space:nowrap}
 .time label small{font:700 22px var(--font);margin-left:6px}
 .time .row{margin-top:12px}
-.sheet{position:relative;background:var(--sheet);box-shadow:inset 0 2px 0 rgba(255,255,255,.75);border-radius:30px 30px 0 0;margin-top:-28px;padding:26px 20px 0;display:flex;flex-direction:column;gap:32px}
+.sheet{position:relative;background:rgba(226,241,235,.72);box-shadow:inset 0 2px 0 rgba(255,255,255,.75);border-radius:30px 30px 0 0;margin-top:-28px;padding:26px 20px 0;display:flex;flex-direction:column;gap:32px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg.three{grid-template-columns:repeat(3,1fr)}
 .seg.three button{padding:12px 6px}
@@ -90,7 +97,7 @@ h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--soft)}
 .part svg{width:16px;height:16px;stroke-width:3.4}
 .part[data-v="0"]{--a:0;box-shadow:0 0 0 1px var(--edge);color:var(--soft);text-decoration:line-through}
 .part[data-v="0"]::before{display:none}
-.part[data-v="2"]{--c:var(--pink);--a:.55;--rim:rgba(205,110,130,.5);font-weight:700}
+.part[data-v="2"]{--c:var(--jade);--a:.6;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 li{display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center}
@@ -100,17 +107,17 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .thumb{position:relative;display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.8);background:linear-gradient(var(--mint),var(--mint2));border-radius:18px;overflow:hidden;aspect-ratio:5/4}
 .thumb img{position:absolute;inset:0}
 .thumb svg,.thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.go{position:sticky;bottom:0;z-index:2;margin:0 -20px;pointer-events:none;background:linear-gradient(rgba(214,232,225,0),var(--sheet) 55%);padding:14px 20px max(18px,env(safe-area-inset-bottom,0px))}
+.go{position:sticky;bottom:0;z-index:2;margin:0 -20px;pointer-events:none;background:linear-gradient(rgba(205,226,217,0),rgba(205,226,217,.88) 55%);padding:14px 20px max(18px,env(safe-area-inset-bottom,0px))}
 .go button{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:auto;width:100%;min-height:64px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 25px/1 var(--blob)}
 
-/* player */
-#player{position:relative;height:100%;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--mint)}
-.stage{position:relative;overflow:hidden;display:grid;place-items:center;padding:72px 0 30px;container-type:size;background:linear-gradient(rgb(179 204 195) 20%,rgb(204 221 214) 88%)}
+/* player: picture, then the buttons, then name, timer, description, next. The panel has a set height, so the buttons stay in one spot. */
+#player{--panel:416px;--ctl:74px;position:relative;isolation:isolate;height:100%;min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) var(--panel);background:linear-gradient(rgb(179 204 195) 14%,rgb(204 221 214) 50%,rgb(214 232 225))}
+.stage{position:relative;display:grid;place-items:end center;padding:70px 0 0;container-type:size}
 #fig{display:block;width:100%;height:100%;max-height:440px}
 /* 3D pictures keep their full 5:4 shape; the edges melt into the same mint so no frame shows */
 .pics{isolation:isolate;--fx:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);--fy:linear-gradient(transparent,#000 9%,#000 91%,transparent);position:relative;width:min(100cqw,125cqh);aspect-ratio:5/4;-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx) intersect,var(--fy)}
 .pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cheer{position:absolute;bottom:-12%;height:84%;width:auto;display:none}
+#cheer{position:absolute;bottom:10px;height:calc(100% - 86px);width:auto;display:none}
 .top{position:absolute;z-index:1;inset:0 0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .top .round{width:46px;height:46px}
 #segs{flex:1 0 100%;display:flex;gap:3px;height:8px}
@@ -120,22 +127,24 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .where{display:flex;justify-content:center;align-items:center;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 #count:not(:empty)+#spent::before{content:"";display:inline-block;width:2px;height:.56em;margin:0 7px;border-radius:2px;background:rgba(18,48,43,.45);vertical-align:.04em}
 #pct{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
-.panel{--p:var(--jade);position:relative;isolation:isolate;overflow:hidden;border-radius:32px 32px 0 0;margin-top:-24px;padding:22px 20px max(16px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;text-align:center;background:var(--pale)}
-.panel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.5),transparent 26px),linear-gradient(200deg,rgba(255,255,255,.28),transparent 55%),rgb(var(--p));border-top:3px solid #fff;transform-origin:bottom;transform:scaleY(var(--left,1));transition:transform .12s linear}
-.ready .panel{--p:var(--pink)}
+.panel{position:relative;display:flex;flex-direction:column;gap:9px;padding:0 16px max(12px,env(safe-area-inset-bottom,0px));text-align:center}
 .panel h1{font-size:28px;font-weight:700;line-height:1.1}
-#side{align-self:center;padding:4px 16px;border-radius:99px;background:#fff;font-weight:700}
-.clock{font:400 clamp(84px,27vw,116px)/.88 var(--blob);font-variant-numeric:tabular-nums}
-.clock small{font-size:.3em;margin-left:.25em} /* unit after a rep count, e.g. 12 <small>reps</small> */
-#status{font-size:18px;font-weight:700}
-#how{max-width:34em;margin:0 auto;min-height:2.9em}
-.panel button{--a:.12;--rim:rgba(255,255,255,.5)}
-.controls{display:grid;grid-template-columns:58px 1fr 58px;gap:12px;align-items:center}
-.controls .round{width:58px;height:58px}
-#pause{min-height:64px;font:400 25px/1 var(--blob);--a:.3}
-.next{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;min-height:36px}
-.next .thumb{width:45px;border-radius:11px;flex:none}
-.vols{position:absolute;z-index:5;right:16px;top:90px;width:240px;padding:16px;border-radius:26px;background:var(--pale);box-shadow:0 0 0 1px #fff,0 12px 30px rgba(30,85,70,.25);display:grid;gap:8px}
+.title{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:3px}
+#side{padding:4px 14px;border-radius:99px;font-size:15px;font-weight:700;--a:.4}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;height:var(--ctl);border-radius:99px;flex:none}
+.controls button{height:var(--ctl);min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.controls button::before{display:none}
+.controls svg{width:36px;height:36px}.controls #pause svg{width:44px;height:44px}
+/* the timer empties like water in a glass: white while you move, pink while you rest */
+.ball{--p:255,255,255;height:110px;flex:none;border-radius:40px;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:5px}
+.ready .ball{--p:255,188,204}
+.liq{position:absolute;z-index:-1;inset:0;background:rgba(var(--p),.64);box-shadow:inset 0 2px 0 rgba(255,255,255,.95);transform-origin:bottom;transform:scaleY(var(--left,1));transition:transform .12s linear}
+.clock{font:400 68px/.88 var(--blob);font-variant-numeric:tabular-nums}
+.clock small{font-size:.36em;margin-left:.25em} /* unit after a rep count, e.g. 12 <small>reps</small> */
+#status{font-size:17px;font-weight:700;line-height:1.2}
+#how{max-width:34em;margin:0 auto;line-height:1.34}
+.next{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;min-height:36px;flex:none}
+.next .thumb{width:38px;aspect-ratio:1;border-radius:11px;flex:none}
+.vols{position:absolute;z-index:5;right:16px;top:90px;width:240px;padding:16px;border-radius:26px;background:rgba(232,245,240,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px #fff,0 12px 30px rgba(30,85,70,.25);display:grid;gap:8px}
 .vols button{width:100%}
 #loud{display:flex;align-items:center;gap:10px;text-align:left;height:auto;min-height:60px;padding:10px 14px;font-family:inherit;font-size:15px;line-height:1.2}
 #loud small{display:block;font-size:13px;font-weight:400;margin-top:2px}
@@ -145,47 +154,50 @@ li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sound1{margin-top:6px}
 #player.done #cheer{display:block}
 #player.done :is(#fig,.pics,#how,.next){display:none!important}
-#player.done .panel{gap:16px;padding-top:28px}
+#player.done{grid-template-rows:minmax(0,1fr) auto}
+#player.done .panel{flex-direction:column;gap:16px;padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
+#player.done .controls{order:9;grid-template-columns:1fr}#player.done :is(#prev,#next){display:none}
+#player.done .ball{height:140px}#player.done #pause{font:400 25px/1 var(--blob)}
 
-@media (max-height:700px) and (max-width:559px){.clock{font-size:80px}.panel{gap:8px;padding-top:16px}.panel h1{font-size:24px}#player{min-height:540px}}
+@media (max-height:720px) and (max-width:559px){#player{--panel:376px;--ctl:66px;min-height:540px}.stage{padding-top:60px}.panel{gap:7px}.panel h1{font-size:25px}.ball{height:96px}.clock{font-size:58px}#how{font-size:15px}.next{min-height:32px}.next .thumb{width:32px}}
 /* This is a phone app. Bigger screens show the same phone layout, centered, never a website layout. */
 @media (min-width:500px) and (min-height:561px){
  body{background:var(--pale)}
  main{width:430px;margin:0 auto;box-shadow:0 0 60px rgba(30,85,70,.18)}
- #setup{background:var(--sheet);min-height:100%}
+ #setup{min-height:100%}
  #player{max-height:932px;top:max(0px,50% - 466px);position:relative}
 }
 /* phone turned sideways: picture left, timer right */
 @media (min-width:560px) and (max-height:560px){
- #player{grid-template:minmax(0,1fr)/1fr 1fr;min-height:0}
+ #player,#player.done{--ctl:52px;grid-template:minmax(0,1fr)/1fr 1fr;min-height:0}
  .vols{right:calc(50% + 16px);top:84px}
  #fig{max-height:none}
- .panel{border-radius:32px 0 0 32px;margin:0;overflow-y:auto;gap:6px;padding:12px 20px}
- .clock{font-size:64px}.panel h1{font-size:22px}#how{min-height:0;font-size:15px}.next{display:none}
- .controls .round,#pause{min-height:0;height:50px}.controls{margin-top:auto}
+ .panel{overflow-y:auto;gap:7px;padding:12px 20px}
+ .ball,#player.done .ball{height:92px;border-radius:32px}.clock{font-size:54px}.panel h1{font-size:22px}#how{font-size:15px}.next{display:none}
 }
 /* opening screen: only the Stretch or Core choice, with the character big below it */
 #setup.pick{display:block;min-height:0;height:100%}
 .pick .hero{position:static;height:100%;min-height:520px;display:flex;flex-direction:column}
 .pick .field{flex:1}
 .pick .field h2{font-size:24px}.pick .field h2>b{font-size:17px}
-.pick .switch button{min-height:104px;font-size:34px}
-.pick .field>img{display:block;top:272px;bottom:auto;right:50%;transform:translateX(50%);width:auto;height:max(480px,80%)}
-@media (prefers-reduced-motion:reduce){.panel::before,button{transition:none}}
+.pick .field>img{display:block;top:236px;bottom:auto;right:50%;transform:translateX(50%);width:auto;height:max(480px,72%)}
+@media (prefers-reduced-motion:reduce){.liq,button{transition:none}}
 @media (max-width:384px){.field>img{width:190px;right:-4px}.time input{width:136px}}
-@media (max-width:384px){.pick .field>img{width:auto;right:50%}}
+@media (max-width:384px){#status{font-size:14px}.pick .field>img{width:auto;right:50%}}
 
 :where(button){position:relative}
 .hx{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:3;border-radius:inherit;cursor:pointer}
 :disabled>.hx,#loud[hidden]{display:none}
 .pics{animation:picin .25s}@keyframes picin{from{opacity:0}}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px}.line h2{white-space:nowrap}
-#tip,#save{width:min(320px,calc(100% - 40px));padding:26px 22px 22px;border:0;border-radius:32px;background:var(--pale);color:var(--ink);text-align:center;box-shadow:0 0 0 1.5px #fff,0 24px 60px rgba(18,60,50,.35)}
-#tip::backdrop,#save::backdrop{background:rgba(18,48,43,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#tip h2,#save h2{font-size:24px}#tip p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk{width:100%;min-height:58px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
-#tip[open],#save[open]{animation:picin .18s}
+#tip,#save,#more2{width:min(320px,calc(100% - 40px));padding:26px 22px 22px;border:0;border-radius:32px;background:linear-gradient(rgba(255,255,255,.6),rgba(222,241,233,.62));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);color:var(--ink);text-align:center;box-shadow:inset 0 0 0 1.5px #fff,0 24px 60px rgba(18,60,50,.3)}
+.orb{display:grid;place-items:center;width:46px;height:46px;margin:-4px auto 8px;border-radius:16px;--a:.4}.orb svg{width:23px;height:23px}
+#tipGo{display:flex;align-items:center;justify-content:center;gap:9px}
+#tip::backdrop,#save::backdrop,#more2::backdrop{background:rgba(18,48,43,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#tip h2,#save h2,#more2 h2{font-size:24px}#tip p,#more2 p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk,#moreOk{width:100%;min-height:58px;--a:.5;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
+#tip[open],#save[open],#more2[open]{animation:picin .18s}
 #tipOff,#saveCopy{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after,#saveCopy::before,#saveCopy::after{display:none}
-#saveBtn{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(214,238,229,.72));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1px rgba(28,130,104,.28),0 8px 22px rgba(18,60,50,.22)}
+#saveBtn{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;--a:.4;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
 #saveBtn:active{transform:scale(.96)}
 .pick #saveBtn:not([hidden]){display:flex}
 .pick{position:relative}
@@ -215,6 +227,7 @@ li>.swap:disabled{opacity:.35}
 </head>
 <body>
 <main id="setup" class="pick">
+  <div class="waves" aria-hidden="true"></div>
   <header class="hero">
     <div class="field">
     <h1><img src="img/word.webp" width="1500" height="343" alt="Moovy"></h1>
@@ -240,7 +253,7 @@ li>.swap:disabled{opacity:.35}
     <section class="forCore" id="gearBox"><div><h2>Equipment</h2><p class="soft">Tap off anything you don't have or don't want to use.</p></div><div class="row" id="gear"></div></section>
     <section>
       <div class="head"><h2 id="planTitle">Your routine</h2><button id="shuffle">Shuffle</button></div>
-      <p class="soft" id="swapNote">Don't like one? Tap its <svg viewBox="0 0 24 24" role="img" aria-label="x"><path d="M7 7l10 10M17 7L7 17"/></svg> to swap it for a different but similar move.</p>
+      <p class="soft" id="swapNote">Don't like one? Tap the <svg viewBox="0 0 24 24" role="img" aria-label="x"><path d="M7 7l10 10M17 7L7 17"/></svg> to swap it for a different but similar move.</p>
       <p id="said" class="sr" role="status"></p>
       <ol id="plan"></ol>
       <p class="soft" id="safety"></p>
@@ -264,20 +277,19 @@ li>.swap:disabled{opacity:.35}
   </div>
   <div class="vols" id="vols" hidden><label for="vol2">Sound volume</label><input type="range" class="vol" id="vol2" min="0" max="100" step="5"><button id="sound">Sound on</button><button id="loud" role="switch" aria-checked="false"><span>Play when phone is on silent<small>Pauses music from other apps</small></span><i></i></button></div>
   <div class="panel" id="panel">
-    <h1 id="name" aria-live="polite"></h1>
-    <span id="side"></span>
-    <div class="clock" id="clock">0:00</div>
-    <p id="status"></p>
+    <div class="controls" id="bar"><button id="prev" aria-label="Previous stretch"><svg class="solid" viewBox="0 0 48 48"><path d="M23 13v22L7 24zM42 13v22L26 24z"/></svg></button><button id="pause">Pause</button><button id="next" aria-label="Skip to next stretch"><svg class="solid" viewBox="0 0 48 48"><path d="M25 13v22l16-11zM6 13v22l16-11z"/></svg></button></div>
+    <div class="title"><h1 id="name" aria-live="polite"></h1><span id="side"></span></div>
+    <div class="ball" id="ball"><i class="liq"></i><div class="clock" id="clock">0:00</div><p id="status"></p></div>
     <p id="how"></p>
-    <div class="controls"><button class="round" id="prev" aria-label="Previous stretch"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg></button><button id="pause">Pause</button><button class="round" id="next" aria-label="Skip to next stretch"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button></div>
     <p class="next"><span class="thumb" id="upPic"></span><span id="up"></span></p>
   </div>
 </main>
 
 <dialog id="tip" aria-labelledby="tipTitle" aria-describedby="tipText">
+  <span class="orb"><svg class="solid" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" style="stroke-width:5" d="M18 36V11l21-4v25"/><circle cx="12.500" cy="36" r="6"/><circle cx="33.500" cy="32" r="6"/></svg></span>
   <h2 id="tipTitle">Playing music?</h2>
   <p id="tipText">To hear the countdown over your music, make sure your phone isn't on silent.</p>
-  <button id="tipGo">Tap to continue</button>
+  <button id="tipGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5 10-11" stroke-width="3.200"/></svg>Tap to continue</button>
   <button id="tipOff">Don't show again</button>
 </dialog>
 
@@ -287,6 +299,12 @@ li>.swap:disabled{opacity:.35}
   <ol id="saveSteps"></ol>
   <button id="saveOk">Got it</button>
   <button id="saveCopy">Copy link</button>
+</dialog>
+
+<dialog id="more2" aria-labelledby="moreTitle" aria-describedby="moreText">
+  <h2 id="moreTitle"></h2>
+  <p id="moreText"></p>
+  <button id="moreOk">Got it</button>
 </dialog>
 
 <script>
@@ -512,8 +530,10 @@ const save=()=>{try{localStorage.setItem("lazystretch",JSON.stringify(S))}catch(
 const GAP=6; // seconds to get into position, per side
 let plan=[];
 // ---- swap one move in the routine for a similar one (the x in the list) ----
-// Same muscle group first, then a neighbouring one. Never a move that was swapped out of this routine, and one that is
-// already in it only when nothing else is left in a long routine that repeats moves anyway, and then not back to back.
+// Same muscle group first, then a neighbouring one, always compared with the move the routine started with in that place.
+// Moves that were swapped out stay out until this place has shown everything similar; then its x goes round again.
+// A move that is already in the routine comes only when nothing else is left in a long routine that repeats moves anyway,
+// and then not back to back.
 const NEAR={neck:"shoulders",shoulders:"chest neck",chest:"shoulders back",back:"core chest",core:"back hips",hips:"glutes quads",glutes:"hips hams",quads:"hips hams",hams:"glutes calves",calves:"hams quads",wrists:"shoulders",
   upper:"lower deep",lower:"upper deep",obliques:"deep upper",deep:"lower upper",back2:"deep obliques"};
 let swapped=new Set(); // names taken out of this routine; a new routine starts fresh
@@ -525,34 +545,46 @@ function lay(old,m){
   const p=plan.flatMap(s=>{
     if(s.m!==old)return[{...s,...(s.reps?{}:{est:30,sec:30})}];if(s.side==="Right side")return[];
     const r=repsFor(m,s)?{reps:n,est:Math.round(n*CORE.repSec*(m.pace||1))}:{est:30,sec:30};
-    return(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,...r}))});
+    return(m.side?["Left side","Right side"]:[""]).map(side=>({m,side,slot:s.slot,...r}))});
   p.forEach((s,k)=>{const before=p[k-1]?.m;s.gap=!core?GAP:s.side==="Right side"?Math.min(CORE.swap,L.rest):(s.m.w||before?.w)&&L.restWeighted||L.rest});
   return p;
 }
-function similar(old){
+// slot: {from: the first move in this place, seen: names shown this time round, ever: names shown at all}
+function similar(old,slot,around){
+  const from=slot.from;
   const inPlan=new Set(plan.map(s=>s.m.n)),core=isCore(),L=CORE.levels[S.level];
   const w=S.areas.weighted??1,onlyW=core&&w>0&&Object.keys(CORE.areas).every(a=>a==="weighted"||!S.areas[a]);
   const ok=core?m=>(onlyW?m.w:S.areas[m.area]>0&&(w||!m.w))&&[m.gear||[]].flat().every(g=>S.gear[g])&&(S.style!=="reps"||m.move)&&m.lvl>=L.min&&m.lvl<=L.max
     :m=>m.ph===S.phase&&S.parts[m.part]>0;
-  const all=(core?CORE.moves:M).filter(m=>m!==old&&!swapped.has(m.n)&&ok(m)),fresh=all.filter(m=>!inPlan.has(m.n));
+  const all=(core?CORE.moves:M).filter(m=>m!==old&&(around===1?slot.ever.has(m.n):around||!swapped.has(m.n))&&!slot.seen.has(m.n)&&ok(m)),fresh=all.filter(m=>!inPlan.has(m.n));
   const beside=new Set(plan.flatMap((s,k)=>s.m===old?[plan[k-1]?.m,plan[k+1]?.m]:[])),one=plan.filter(s=>s.side!=="Right side"),again=one.length===inPlan.size?[]:all.filter(m=>inPlan.has(m.n)&&!m.must&&!m.warm&&!beside.has(m));
-  const near=NEAR[core&&old.part==="back"?"back2":old.part].split(" ");
+  const near=NEAR[core&&from.part==="back"?"back2":from.part].split(" ");
   // of those, like for like: close to the chosen length, weighted for weighted, and no extra getting up and down
   const want=S.mins*60,sum=p=>p.reduce((a,s)=>a+s.gap+s.est,0),now=sum(plan);
   const cost=m=>{
     const p=lay(old,m),t=sum(p),timed=p.filter(s=>!s.reps).length;
     // too long rests would leave no time to work (or run well over, when reps are counted)
     if(timed===p.length?(want-t)/timed+30<18:t>Math.max(now,want+30))return Infinity;
-    return Math.round(Math.abs(t-want)/20)+(!!m.floor!==!!old.floor)+3*(!!m.w!==!!old.w)};
-  for(const[list,parts]of[[fresh,[old.part]],[fresh,near],[again,[old.part]],[again,near]]){
+    return Math.round(Math.abs(t-want)/20)+(!!m.floor!==!!from.floor)+3*(!!m.w!==!!from.w)};
+  const any=[...new Set(all.map(m=>m.part))]; // last resort: another area that is switched on
+  for(const[list,parts]of around===3?[[fresh,any],[again,any]]:around===2?[[again,[from.part]],[again,near]]:[[fresh,[from.part,...around?near:[]]],[fresh,near]]){
     const c=list.filter(m=>parts.includes(m.part)),price=c.map(cost),low=Math.min(...price),best=c.filter((m,k)=>price[k]===low);
     if(low<Infinity)return best[Math.floor(Math.random()*best.length)];
   }
 }
 function swapMove(old){
-  const m=similar(old);if(!m)return false;
+  const at=plan.find(s=>s.m===old);if(!at)return false;
+  const slot=at.slot??={from:old,seen:new Set(),ever:new Set()};
+  slot.seen.add(old.n);slot.ever.add(old.n);
+  let m=similar(old,slot)||(slot.told?similar(old,slot,1):null);swapMove.around=false;
+  if(!m){ // everything similar was shown: start over with the first ones
+    slot.seen=new Set([old.n]);m=similar(old,slot,1);
+    if(m){swapMove.around=!slot.told;slot.told=true}else if(!(m=similar(old,slot,2))){m=similar(old,slot,3);if(m&&!slot.told2){slot.told2=true;swapMove.around="other"}}
+  }
+  if(!m)return false;
   const total=plan.reduce((a,s)=>a+s.gap+s.est,0);
   swapped.add(old.n);
+  plan.forEach(s=>{if(s.m===old)s.slot=slot});
   plan=lay(old,m);
   // the workout keeps its length: the timed moves share what is left
   const timed=plan.filter(s=>!s.reps),mixed=timed.length<plan.length;
@@ -621,13 +653,17 @@ function render(rebuild=true){
     li.querySelector("b").textContent=s.m.n;li.querySelector("small").textContent=(isCore()?CORE.areas[s.m.area]:PARTS[s.m.part])+(s.m.side?", each side":"");
     li.querySelector(".len").textContent=(s.m.side?"2 × ":"")+(s.reps?s.reps+" reps":fmt(s.sec));
     const x=li.querySelector(".swap");x.setAttribute("aria-label","Swap "+s.m.n+" for a similar move");
-    x.onclick=()=>{const m=swapMove(s.m);if(!m){x.disabled=true;li.querySelector("small").textContent="Nothing similar left to swap in";$("said").textContent="Nothing similar left for "+s.m.n;return}
-      render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true})};
+    x.onclick=()=>{const m=swapMove(s.m);if(!m){more("Nothing similar fits",isCore()?"Turn on another core area or more equipment above, then tap the x again.":"Turn on more body parts above, then tap the x again.");return}
+      render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true});
+      if(swapMove.around==="other")more("Nothing else like it","So here's a move for another area. Keep tapping the x to see more.");
+      else if(swapMove.around)more("You've seen them all","Those were all the similar moves. Keep tapping the x to go through them again.")};
     li.dataset.n=s.m.n;$("plan").append(li)});
   $("swapNote").hidden=!moves.length;
   if(!moves.length)$("plan").innerHTML="<li style='display:block'>Nothing fits. Turn on another area or add time.</li>";
   $("start").disabled=!moves.length;$("start").textContent="Start "+(isCore()&&S.style!=="time"?"about ":"")+(isCore()&&S.style!=="time"&&swapped.size?Math.round(plan.reduce((a,s)=>a+s.gap+s.est,0)/60):S.mins)+" minutes";
 }
+const more=(t,d)=>{$("moreTitle").textContent=t;$("moreText").textContent=d;$("more2").showModal?.()};
+$("more2").onclick=()=>$("more2").close(); // a tap anywhere closes it
 const setMins=n=>{S.mins=Math.min(30,Math.max(3,n));render()};
 $("less").onclick=()=>setMins(S.mins-1);$("more").onclick=()=>setMins(S.mins+1);
 // Nothing is chosen when the app opens (.pick), so the first thing to do is pick Stretch or Core.
@@ -770,7 +806,7 @@ function go(k){
 function show(){
   const s=plan[i],counting=!!s.reps&&!ready&&!done; // counting: a rep move is running, so there is no countdown
   if(counting)$("clock").innerHTML=s.reps+"<small>reps</small>";else $("clock").textContent=fmt(Math.max(0,Math.ceil(left)));
-  $("status").textContent=done?"Nice work.":paused?"Paused":counting?"Go at your own pace, then tap Done":ready?(!isCore()||!i?"Get into position":s.side==="Right side"?"Switch sides":"Rest, then get into position"):s.m.ph==="pre"||s.m.move?"Keep moving":"Hold and breathe";
+  $("status").textContent=done?"Nice work.":paused?"Paused":counting?"Go at your own pace, then tap the check":ready?(!isCore()||!i?"Get into position":s.side==="Right side"?"Switch sides":"Rest, then get into position"):s.m.ph==="pre"||s.m.move?"Keep moving":"Hold and breathe";
   $("player").classList.toggle("ready",ready&&!done);
   const len=ready?s.gap:s.sec,frac=done||counting?1:Math.min(1,Math.max(0,left/len));
   $("panel").style.setProperty("--left",frac);
@@ -778,9 +814,10 @@ function show(){
   const all=plan.reduce((a,x)=>a+x.gap+x.est,0),gone=plan.slice(0,i).reduce((a,x)=>a+x.gap+x.est,0)+(ready?s.gap-left:s.gap+(s.reps?0:s.sec-left));
   $("pct").textContent=(done?100:Math.min(99,Math.max(0,Math.floor(gone/all*100))))+"% done";
   [...$("segs").children].forEach((e,k)=>e.style.setProperty("--w",(done||k<i?100:k>i||ready?0:(1-frac)*100)+"%"));
-  const w=done?"Do another":counting&&!paused?"Done":paused?"Resume":"Pause";if($("pause").textContent!==w)$("pause").textContent=w;
+  const w=done?"Do another":counting&&!paused?"Done":paused?"Resume":"Pause";const p=$("pause");if(p.dataset.w!==w){p.dataset.w=w;p.setAttribute("aria-label",w);p.innerHTML=GLYPH[w]?'<svg class="solid" viewBox="0 0 48 48" aria-hidden="true">'+GLYPH[w]+"</svg>":w}
 }
 function finish(){stopClock();done=true;left=0;$("name").textContent="All done";$("side").hidden=true;$("vols").hidden=true;$("soundMenu").setAttribute("aria-expanded",false);$("count").textContent="";$("player").classList.add("done");$("next").disabled=true;show();$("clock").innerHTML=isCore()&&S.style!=="time"?plan.filter(x=>x.side!=="Right side").length+"<small>moves</small>":fmt(Math.floor(spent))+"<small>total</small>";showSpent();$("spent").hidden=!isCore()||S.style==="time";$("status").textContent=isCore()?"Strong work. Go drink some water.":S.phase==="pre"?"You're warmed up. Go get it.":"Nice work. Go drink some water.";play("wow");release()}
+const GLYPH={Pause:'<rect x="12" y="9" width="8" height="30" rx="1.500"/><rect x="28" y="9" width="8" height="30" rx="1.500"/>',Resume:'<path d="M15 10l22 14-22 14z"/>',Done:'<path class="ln" d="M9 25l10 10L39 13"/>'};
 function showSpent(){const t=(done?"Total time ":"")+fmt(Math.floor(spent));if($("spent").textContent!==t)$("spent").textContent=t}
 function tick(){
   const now=performance.now(),dt=(now-last)/1000;last=now;
@@ -879,6 +916,18 @@ $("saveCopy").onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL)
 $("saveOk").onclick=()=>$("save").close();
 $("save").onclick=e=>{if(e.target===$("save"))$("save").close()};
 if(location.hash==="#save"&&ownSite){history.replaceState(null,"",location.pathname);if(!isApp())showSave()}
+// ---- clear glass: the big glass pieces show the ribbons behind them larger, and larger still along the edge, like a lens ----
+// The ribbons are redrawn inside each piece, because Safari can blur what is behind an element but not bend it.
+// Only on the setup page: during a workout the background is plain mint, because the ribbons were distracting there.
+const glass=[$("modeStretch"),$("modeCore")];
+function lens(e){
+  const m=e.closest("main"),W=m.clientWidth,r=e.getBoundingClientRect(),o=m.getBoundingClientRect();if(!r.width||!W)return;
+  let l=e.querySelector(".lens");if(!l){l=document.createElement("span");l.className="lens";l.setAttribute("aria-hidden","true");l.innerHTML="<i></i><i></i>";e.prepend(l)}
+  const cx=r.x-o.x+r.width/2,cy=r.y-o.y+r.height/2;
+  [1.35,2.3].forEach((z,k)=>{const s=l.children[k].style;s.backgroundSize=W*z+"px auto";s.backgroundPosition=(r.width/2-cx*z)+"px "+(r.height/2-cy*z)+"px"});
+}
+const lenses=()=>glass.forEach(lens);
+if(window.ResizeObserver){const o=new ResizeObserver(lenses);glass.forEach(e=>o.observe(e));o.observe(document.body)}else lenses();
 $("start").onclick=()=>{if(iOS&&S.sound&&S.vol&&!S.overSilent&&!S.tipOff&&$("tip").showModal)$("tip").showModal();else start()};
 $("tip").onclick=e=>{if(e.target.closest("#tipOff")){S.tipOff=true;save()}$("tip").close();start()}; // a tap anywhere continues
 
