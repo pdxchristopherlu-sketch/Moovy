@@ -258,6 +258,12 @@ li>.swap:disabled{opacity:.35}
 /* back arrow, top left, once Stretch or Core is chosen */
 #home{position:absolute;z-index:3;left:14px;top:18px;width:46px;height:46px;min-height:0;--a:.4}.pick #home{display:none}#home svg{transform:translateX(-1px)}
 @media (max-width:384px){#home{left:10px;top:16px;width:44px;height:44px}}
+/* shorter screens (a phone with the browser's bars): a tighter top, so the first choice of step 2 stays clear of Start */
+@media (max-height:720px) and (max-width:559px){
+ #setup:not(.pick) .field{padding-bottom:40px}#setup:not(.pick) .field>img{width:178px;bottom:-54px}
+ .time{margin-top:10px}.time label{font-size:72px}.time .row{margin-top:8px}.time .round{width:46px;height:46px;min-height:0}
+ .sheet{padding-top:18px}.lead{margin-bottom:0}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
