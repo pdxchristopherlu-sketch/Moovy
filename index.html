@@ -180,13 +180,24 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
 :disabled>.hx,#loud[hidden]{display:none}
 .pics{animation:picin .25s}@keyframes picin{from{opacity:0}}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px}.line h2{white-space:nowrap}
-#tapSound{flex:none;min-height:30px;padding:4px 10px;font-size:12px;line-height:1.2;white-space:nowrap}
-@media (max-width:420px){.pick .field .line h2{font-size:20px}}
-#tip{width:min(320px,calc(100% - 40px));padding:26px 22px 22px;border:0;border-radius:32px;background:var(--pale);color:var(--ink);text-align:center;box-shadow:0 0 0 1.5px #fff,0 24px 60px rgba(18,60,50,.35)}
-#tip::backdrop{background:rgba(18,48,43,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#tip h2{font-size:24px}#tip p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo{width:100%;min-height:58px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
-#tip[open]{animation:picin .18s}
-#tipOff{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after{display:none}
+#tip,#save{width:min(320px,calc(100% - 40px));padding:26px 22px 22px;border:0;border-radius:32px;background:var(--pale);color:var(--ink);text-align:center;box-shadow:0 0 0 1.5px #fff,0 24px 60px rgba(18,60,50,.35)}
+#tip::backdrop,#save::backdrop{background:rgba(18,48,43,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#tip h2,#save h2{font-size:24px}#tip p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk{width:100%;min-height:58px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
+#tip[open],#save[open]{animation:picin .18s}
+#tipOff,#saveCopy{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after,#saveCopy::before,#saveCopy::after{display:none}
+#saveBtn{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(214,238,229,.72));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1px rgba(28,130,104,.28),0 8px 22px rgba(18,60,50,.22)}
+#saveBtn:active{transform:translateX(-50%) scale(.96)}
+.pick #saveBtn:not([hidden]){display:flex}
+.pick{position:relative}
+#saveBtn svg,#saveSteps svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#saveBtn svg{width:24px;height:24px}
+#save{max-height:calc(100% - 32px);overflow:auto}
+#save img{display:block;width:72px;height:auto;margin:0 auto 12px;border-radius:17px;box-shadow:0 6px 16px rgba(18,60,50,.25)}
+#saveSteps{list-style:none;margin:16px 0 18px;padding:0;display:grid;gap:10px;text-align:left}
+#saveSteps li{display:flex;align-items:center;gap:13px;font-size:17px;line-height:1.3}
+#saveSteps svg{flex:none;width:46px;height:46px;padding:10px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(28,130,104,.22),0 3px 8px rgba(18,60,50,.12)}
+#saveSteps small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+#saveSteps li{font-weight:400;white-space:normal}#saveSteps span{min-width:0;white-space:normal}#saveSteps li b{display:inline;font-size:inherit;font-weight:700;white-space:normal}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -195,7 +206,7 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
   <header class="hero">
     <div class="field">
     <h1><img src="img/word.webp" width="1500" height="343" alt="Moovy"></h1>
-    <div class="line"><h2 id="step1"><b>Step 1</b> Stretch or core?</h2><button id="tapSound">Mute buttons</button></div>
+    <div class="line"><h2 id="step1"><b>Step 1</b> Stretch or core?</h2></div>
     <div class="switch" role="group" aria-labelledby="step1"><button id="modeStretch" aria-pressed="false">Stretch</button><button id="modeCore" aria-pressed="false">Core</button></div>
     <div class="time" hidden>
       <label for="mins"><span id="minsOut">8</span><small>min</small></label>
@@ -205,6 +216,7 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
     <img src="img/hero.webp" width="591" height="900" alt="">
     </div>
   </header>
+  <a id="saveBtn" href="https://pdxchristopherlu-sketch.github.io/Moovy/#save" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/></svg>Save as app</a>
   <!-- step 2: .forStretch and .forCore blocks swap with the choice above; the rest is shared -->
   <div class="sheet" id="step2" hidden>
     <section class="forStretch"><h2><b>Step 2</b> Set up your stretch</h2><div class="seg" id="phase" role="group" aria-label="Before or after your workout"></div></section>
@@ -253,6 +265,14 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
   <p id="tipText">To hear the countdown over your music, make sure your phone isn't on silent.</p>
   <button id="tipGo">Tap to continue</button>
   <button id="tipOff">Don't show again</button>
+</dialog>
+
+<dialog id="save" aria-labelledby="saveTitle">
+  <img src="apple-touch-icon.png" width="180" height="180" alt="" onerror="this.remove()">
+  <h2 id="saveTitle"></h2>
+  <ol id="saveSteps"></ol>
+  <button id="saveOk">Got it</button>
+  <button id="saveCopy">Copy link</button>
 </dialog>
 
 <script>
@@ -449,7 +469,7 @@ applyWork();
 try{const v=JSON.parse(localStorage.getItem("lazystretch"));if(v&&WORK[v.work]){S={...S,...v};if(!v.hips){S.parts.hips=2;S.hips=1}}}catch(e){}
 for(const k in PARTS)S.parts[k]??=1;
 delete S.loud;S.overSilent??=false; // iPhone: play even on silent. Off unless chosen, because it pauses music from other apps (the owner wants music to keep playing)
-S.tapSound??=true; // the small pop on button taps
+delete S.tapSound; // button sounds were removed
 S.mode=null; // always choose stretch or core first
 if(!CORE.levels[S.level])S.level=1;
 if(!CORE.styles[S.style])S.style="time";
@@ -715,6 +735,61 @@ function start(){
   halfDue=true;paused=false;spent=0;go(0);showSpent();last=performance.now();clearInterval(timer);timer=setInterval(tick,100);hold();
   if(wasHidden)requestAnimationFrame(frame);
 }
+// ---- "Save as app": on the app's own address it installs (Android) or shows the steps (iPhone); elsewhere it links there ----
+const APP_URL="https://pdxchristopherlu-sketch.github.io/Moovy/",ownSite=!!document.querySelector('link[rel="manifest"]');
+let askInstall=null;
+const isApp=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const STEP_ICON={
+  lines:'<path d="M5 8h14M5 12h14M5 16h14"/>',
+  dots:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.4"/>',
+  kebab:'<path d="M12 6v.01M12 12v.01M12 18v.01" stroke-width="3.4"/>',
+  share:'<path d="M12 14.500V3.500M8 7l4-3.500L16 7M8.500 10.500H6.500v10h11v-10h-2"/>',
+  plus:'<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/>',
+  check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  safari:'<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>'};
+// Where Share sits depends on the browser and version (checked December 2026: iOS 27 has three lines, iOS 26 three dots; Chrome 150 renamed its Android menu item)
+function saveSteps(){
+  const ua=navigator.userAgent,v=+(/Version\/(\d+)/.exec(ua)||[])[1]||0,pad=/iPad/.test(ua)||(iOS&&/Mac/.test(ua)&&!/iPhone/.test(ua));
+  const inside=/Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok|Snapchat|Pinterest|Twitter|LinkedInApp|Line\/|; wv\)/.test(ua)||(iOS&&!/Safari\//.test(ua));
+  const add=["plus","Tap <b>Add to Home Screen</b>"],end=["check","Tap <b>Add</b>, and you're done"];
+  if(inside)return["Open it in "+(iOS?"Safari":"Chrome")+" first",[["dots","Tap the <b>menu</b> in the corner of this screen"],["safari","Tap <b>Open in external browser</b>"],["plus","Tap <b>Save as app</b> again"]]];
+  if(!iOS&&!/Android/.test(ua))return["Open it on your phone",[["safari","Open the link below on your phone"],["plus","Tap <b>Save as app</b>"]]];
+  if(!iOS){
+    const chrome=/EdgA|OPR\/|DuckDuckGo/.test(ua)?0:+(/Chrome\/(\d+)/.exec(ua)||[])[1]||0;
+    return["Save Moovy as an app",
+      /SamsungBrowser/.test(ua)?[["lines","Tap the <b>three lines</b> at the bottom right"],["plus","Tap <b>Add page to</b>, then <b>Home screen</b>"],end]:
+      /Firefox/.test(ua)?[["kebab","Tap the <b>three dots</b> by the web address"],["plus","Tap <b>More</b>, then <b>Add app to Home screen</b>"],end]:
+      chrome?[["kebab","Tap the <b>three dots</b> at the top right"],["plus","Tap <b>"+(chrome>=150?"Install and create shortcut":"Add to Home screen")+"</b>"],["check","Tap <b>Install</b>, and you're done"]]:
+      [["kebab","Tap the <b>menu</b> in your browser"],["plus","Tap <b>Add to Home screen</b> or <b>Install app</b>"],end]];
+  }
+  let first;
+  if(/CriOS/.test(ua))first=["share","Tap <b>Share</b> in the address bar"];
+  else if(/FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua))first=["lines","Open the browser's <b>menu</b>, then tap <b>Share</b>"];
+  else if(pad)first=["share","Tap <b>Share</b> at the top of the screen"];
+  else if(v>=27)first=["lines","Tap the <b>three lines</b> left of the web address"];
+  else if(v==26)first=["dots","Tap the <b>three dots</b> by the web address<small>See a Share button instead? Tap that</small>"];
+  else first=["share","Tap <b>Share</b> at the bottom of the screen"];
+  const menu=!pad&&v>=26&&!/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua);
+  return["Save Moovy as an app",[first,...(menu?[["share","Tap <b>Share</b>, then <b>View More</b>"]]:[]),[add[0],add[1]+(menu?"":"<small>You may need to scroll or tap View More</small>")],end]];
+}
+function showSave(){
+  const [title,steps]=saveSteps();
+  $("saveTitle").textContent=title;
+  $("saveSteps").innerHTML=steps.map(([k,t])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true">'+STEP_ICON[k]+"</svg><span>"+t+"</span></li>").join("");
+  $("saveCopy").textContent="Copy link";$("save").showModal();
+}
+if(!ownSite)$("saveBtn").onclick=null; // a plain link to APP_URL#save
+else{
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();askInstall=e});
+  addEventListener("appinstalled",()=>{$("saveBtn").hidden=true});
+  $("saveBtn").removeAttribute("target");$("saveBtn").setAttribute("role","button");
+  $("saveBtn").onclick=async e=>{e.preventDefault();if(askInstall){const a=askInstall;askInstall=null;a.prompt();await a.userChoice}else showSave()};
+}
+$("saveBtn").hidden=isApp();
+$("saveCopy").onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL);$("saveCopy").textContent="Copied"}catch(e){$("saveCopy").textContent=APP_URL.slice(8)}};
+$("saveOk").onclick=()=>$("save").close();
+$("save").onclick=e=>{if(e.target===$("save"))$("save").close()};
+if(location.hash==="#save"&&ownSite){history.replaceState(null,"",location.pathname);if(!isApp())showSave()}
 $("start").onclick=()=>{if(iOS&&S.sound&&S.vol&&!S.overSilent&&!S.tipOff&&$("tip").showModal)$("tip").showModal();else start()};
 $("tip").onclick=e=>{if(e.target.closest("#tipOff")){S.tipOff=true;save()}$("tip").close();start()}; // a tap anywhere continues
 
@@ -726,13 +801,11 @@ const sb=()=>{$("sound").textContent=S.sound?"Mute":"Turn sound on";$("sound1").
 $("sound").onclick=()=>{S.sound=!S.sound;if(!S.sound)stopClock();sb();save();session();audio()};
 const lb=()=>$("loud").setAttribute("aria-checked",S.overSilent);lb();$("loud").hidden=!iOS;session();
 $("loud").onclick=()=>{S.overSilent=!S.overSilent;lb();save();session()};
-const tb=()=>{$("tapSound").textContent=S.tapSound?"Mute buttons":"Unmute"};tb();
-$("tapSound").onclick=()=>{S.tapSound=!S.tapSound;tb();save()};
 $("sound1").onclick=()=>$("sound").onclick();
 CORE.moves.filter(m=>m.warm).forEach(m=>loadPics({m,side:""},true)); // every core routine opens with this one
-// ---- every button: a quiet pop and a light buzz ----
+// ---- every button: a light buzz ----
 // Android has navigator.vibrate. iPhones only buzz when a real finger flips a native switch, so each button gets an invisible one on top; the tap carries on to the button.
-document.addEventListener("click",e=>{if(!e.target.closest?.("button"))return;audio();if(S.tapSound&&performance.now()-rang>80)play("pop",0,.35); /* never two sounds at once */try{navigator.vibrate?.(8)}catch(x){}});
+document.addEventListener("click",e=>{if(!e.target.closest?.("button,#saveBtn"))return;if(!$("player").hidden)audio(); /* buttons make no sound; this only wakes the countdown sounds */try{navigator.vibrate?.(8)}catch(x){}});
 if(iOS&&"switch" in HTMLInputElement.prototype){
   const add=()=>document.querySelectorAll("button").forEach(b=>{if(b.querySelector(".hx"))return;const x=document.createElement("input");x.type="checkbox";x.setAttribute("switch","");x.className="hx";x.tabIndex=-1;x.setAttribute("aria-hidden","true");b.append(x)});
   new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
