@@ -100,7 +100,7 @@ h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--soft)}
 .part[data-v="2"]{--c:var(--jade);--a:.6;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-li{display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center}
+li{display:grid;grid-template-columns:80px 1fr auto auto;gap:14px;align-items:center}
 li b{display:block;font-weight:600;line-height:1.2}
 li small{font-size:15px;color:var(--soft)}
 li>.len{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -226,16 +226,15 @@ li>.swap:disabled{opacity:.35}
 #moreFind{--c:var(--jade);--a:.6;margin-bottom:10px}
 
 /* slide a move left to remove it: the whole row moves and the red button grows in behind it */
-#plan li{--dx:0px;touch-action:pan-y;transform:translateX(calc(var(--dx)*-1));transition:transform .22s cubic-bezier(.2,.8,.3,1),height .2s,opacity .2s}
+#plan li{--dx:0px;touch-action:pan-y;transform:translate(calc(var(--dx)*-1),var(--dy,0px));transition:transform .22s cubic-bezier(.2,.8,.3,1),height .2s,opacity .2s}
 #plan li.drag{transition:none;cursor:grabbing}#plan li.gone{opacity:.4;overflow:visible}
 #plan li img{-webkit-user-drag:none;pointer-events:none}
-.del{--c:207,63,74;position:absolute;top:0;bottom:0;left:calc(100% + 8px);width:max(112px,calc(var(--dx) - 8px));min-height:0;padding:0 0 0 15px;border-radius:18px;display:flex;align-items:center;gap:7px;opacity:0;pointer-events:none;background:rgb(var(--c));color:#fff;font-size:15px;font-weight:700;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s,opacity .1s}
-.del:hover,.del:active{transform:none}.del::before{box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.35)}
+.del{--c:226,92,104;--a:.5;position:absolute;top:50%;height:48px;margin-top:-24px;left:calc(100% + 8px);width:max(112px,calc(var(--dx) - 8px));min-height:0;padding:0 0 0 15px;border-radius:99px;display:flex;align-items:center;gap:7px;opacity:0;pointer-events:none;color:#641019;font-size:15px;font-weight:700;transition:opacity .1s}
+.del:hover,.del:active{transform:none}
 .open>.del{opacity:1;pointer-events:auto}
-#setup{overflow-x:clip} /* the red buttons wait beyond the right edge */.past>.del{--c:178,36,50}
+#setup{overflow-x:clip} /* the red buttons wait beyond the right edge */.past>.del{--c:214,62,78;--a:.82;color:#4d0a12}
 .del svg,#moreCut svg{width:20px;height:20px;stroke-width:3.4;flex:none}
-#moreCut{width:100%;min-height:50px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;--c:207,63,74;background:rgb(var(--c));color:#fff;font-size:18px;font-weight:700}
-#moreCut::before{box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.4)}
+#moreCut{width:100%;min-height:50px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;--c:226,92,104;--a:.5;color:#641019;font-size:18px;font-weight:700}
 #undo{position:absolute;left:0;right:0;bottom:calc(100% - 8px);width:fit-content;max-width:calc(100% - 40px);margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;pointer-events:auto;box-shadow:0 10px 26px rgba(16,60,48,.3);animation:picin .18s}
 .go #undoBtn{width:auto;min-height:42px;font:700 16px/1 var(--font);--a:.9;flex:none}
 @media (prefers-reduced-motion:reduce){#plan li{transition:none}}
@@ -264,6 +263,18 @@ li>.swap:disabled{opacity:.35}
  .time{margin-top:10px}.time label{font-size:72px}.time .row{margin-top:8px}.time .round{width:46px;height:46px;min-height:0}
  .sheet{padding-top:18px}.lead{margin-bottom:0}
 }
+/* change the order: a held row lifts and follows the finger, and the line shows where it lands */
+#plan{position:relative}
+.grip{align-self:stretch;display:grid;place-items:center;width:30px;margin:0 -10px 0 -12px;touch-action:none;cursor:grab;color:var(--soft)}
+.grip svg{width:10px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.65}
+#plan li.press{transform:translate(calc(var(--dx)*-1),0) scale(.98);transition:transform .3s}
+#plan li.lift{z-index:3;transform:translate(0,var(--dy)) scale(1.01);transition:transform .09s ease-out;cursor:grabbing}
+#plan li.lift::before{content:"";position:absolute;z-index:-1;inset:-5px -8px;border-radius:22px;background:rgb(238,248,244);box-shadow:inset 0 0 0 1.5px #fff,0 14px 34px rgba(16,60,48,.28)}
+#plan li.lift>*{animation:shake .32s 2}
+@keyframes shake{25%{transform:rotate(-1.4deg)}75%{transform:rotate(1.4deg)}}
+.sorting li:not(.lift){opacity:.55}
+.land{position:absolute;z-index:4;left:0;right:0;height:2.500px;margin-top:-1.250px;border-radius:9px;background:#45ab92;pointer-events:none;transition:top .12s}
+@media (prefers-reduced-motion:reduce){#plan li.lift{transition:none}#plan li.lift>*{animation:none}.land{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -297,7 +308,7 @@ li>.swap:disabled{opacity:.35}
     <section class="forCore" id="gearBox"><div><h2>Equipment</h2><p class="soft">Tap off anything you don't have or don't want to use.</p></div><div class="row" id="gear"></div></section>
     <section>
       <div class="head"><h2 id="planTitle">Your routine</h2><button id="shuffle">Shuffle</button></div>
-      <p class="soft" id="swapNote">Don't like one? Tap the <svg viewBox="0 0 24 24" role="img" aria-label="swap button"><path d="M3 7.500h3.200c5 0 6.600 9 11.600 9H21M3 16.500h3.200c1.700 0 3-1 4.100-2.400M13.700 9.900c1.100-1.400 2.400-2.400 4.100-2.400H21M18 4.500l3 3-3 3M18 13.500l3 3-3 3"/></svg> to swap it for a different but similar move, or slide it left to remove it.</p>
+      <p class="soft" id="swapNote">Don't like one? Tap the <svg viewBox="0 0 24 24" role="img" aria-label="swap button"><path d="M3 7.500h3.200c5 0 6.600 9 11.600 9H21M3 16.500h3.200c1.700 0 3-1 4.100-2.400M13.700 9.900c1.100-1.400 2.400-2.400 4.100-2.400H21M18 4.500l3 3-3 3M18 13.500l3 3-3 3"/></svg> to swap it for a different but similar move or slide it left to remove it. Hold and drag to change the order.</p>
       <p id="said" class="sr" role="status"></p>
       <ol id="plan"></ol>
       <p class="soft" id="safety"></p>
@@ -678,7 +689,7 @@ function slide(li,s){
   li.append(del);del.onclick=()=>away();del.onfocus=()=>{if(del.matches(":focus-visible"))put(120)};del.onblur=()=>put(0);
   li.onpointerdown=e=>{if(e.button||!e.isPrimary)return;document.querySelectorAll("#plan .open").forEach(o=>{if(o!==li)o.shut?.()});x0=e.clientX;y0=e.clientY;t0=e.timeStamp;from=dx;on=null;past=false};
   li.onpointermove=e=>{
-    if(!e.buttons||on===false)return;const x=x0-e.clientX,y=Math.abs(e.clientY-y0);
+    if(!e.buttons||on===false||li.held)return;const x=x0-e.clientX,y=Math.abs(e.clientY-y0);
     if(on===null){if(Math.abs(x)<9&&y<9)return;on=Math.abs(x)>y;if(!on)return;li.setPointerCapture(e.pointerId);li.classList.add("drag")}
     put(from+x);const p=dx>li.offsetWidth*.5;if(p!==past){past=p;li.classList.toggle("past",p);if(p)try{navigator.vibrate?.(8)}catch(z){}}
   };
@@ -695,6 +706,57 @@ function removeMove(m){
   render(false);$("said").textContent=say;$("undoText").textContent=say;$("undo").hidden=false;
   $("undoBtn").onclick=()=>{({plan,swapped,removed}=before);render(false);$("said").textContent=m.n+" is back"};
   undoTimer=setTimeout(()=>$("undo").hidden=true,6000);
+}
+// ---- change the order: hold a move until it lifts, then drag it ----
+// A line shows where it will land. The grip at the right edge lifts it at once; anywhere else takes a short hold,
+// so a normal swipe still scrolls the page and a sideways one still slides the row.
+const HOLD=380;
+// put set number `from` in front of set number `to` (a set is one row of the list: both sides of a move stay together)
+function moveSet(from,to){
+  const sets=[];plan.forEach(s=>s.side==="Right side"&&sets.length?sets.at(-1).push({...s}):sets.push([{...s}]));
+  if(to===from||to===from+1||!sets[from])return false;
+  const total=p=>p.reduce((a,s)=>a+s.gap+s.est,0),was=total(plan);
+  const[x]=sets.splice(from,1);sets.splice(to>from?to-1:to,0,x);plan=rests(sets.flat());
+  // longer rests around weighted moves may now fall elsewhere: a timed workout keeps its length
+  const timed=plan.filter(s=>!s.reps);let d=was-total(plan);
+  if(d&&timed.length===plan.length)for(let k=0;d&&k<timed.length*60;k++){const s=timed[k%timed.length],step=Math.sign(d);if(s.sec+step<(s.m.must?30:15))continue;s.sec=s.est=s.sec+step;d-=step}
+  return true;
+}
+function lift(li,i){
+  const ol=$("plan"),grip=document.createElement("span");grip.className="grip";grip.innerHTML="<svg viewBox='0 0 12 20' aria-hidden=true><path d='M3 4h.01M9 4h.01M3 10h.01M9 10h.01M3 16h.01M9 16h.01'/></svg>";li.append(grip);
+  let timer=0,quick=false,x=0,y=0,y0=0,s0=0,rows,to=i,raf=0,id;
+  const buzz=n=>{try{navigator.vibrate?.(n)}catch(z){}};
+  const quiet=e=>{if(li.held&&e.cancelable)e.preventDefault()}; // the page must not scroll under a lifted row
+  const place=()=>{
+    const dy=y-y0+scrollY-s0,me=rows[i],mid=me.top+me.h/2+dy;
+    let n=rows.filter((r,k)=>k!==i&&r.top+r.h/2<mid).length;n=n>i?n+1:n; // in front of row n
+    if(n===i+1)n=i;if(n!==to){to=n;buzz(5)}
+    const a=rows[to-1],b=rows[to],at=(to===i?me.top-6:!a?b.top-6:!b?a.top+a.h+6:(a.top+a.h+b.top)/2);ol.lastChild.style.top=at+"px";
+    li.style.setProperty("--dy",Math.max(dy,at+11-me.top)+"px"); // the row hangs just below the line and never covers it
+  };
+  const roll=()=>{ // near the top or the Start button the page moves along
+    if(!li.held)return;const low=$("start").getBoundingClientRect().top-34,v=y<110?(y-110)/9:y>low?(y-low)/7:0;
+    if(v){scrollBy(0,Math.max(-12,Math.min(12,v)));place()}raf=requestAnimationFrame(roll)};
+  const up=()=>{
+    li.classList.remove("press");li.shut();li.held=true;y0=y;s0=scrollY;to=i;
+    rows=[...ol.children].map(e=>({top:e.offsetTop,h:e.offsetHeight})); // the list is their offset parent
+    try{li.setPointerCapture(id)}catch(z){}
+    const line=document.createElement("i");line.className="land";line.setAttribute("aria-hidden","true");ol.append(line);ol.classList.add("sorting");li.classList.add("lift");
+    buzz([18,30,18]);place();raf=requestAnimationFrame(roll)};
+  const down=drop=>{
+    clearTimeout(timer);li.classList.remove("press");if(!li.held)return;
+    li.held=false;li.slid=performance.now();cancelAnimationFrame(raf);ol.querySelector(".land")?.remove();ol.classList.remove("sorting");li.classList.remove("lift");li.style.removeProperty("--dy");
+    const name=li.dataset.n;if(!drop||!moveSet(i,to))return;
+    buzz(12);const at=to>i?to-1:to;render(false);const r=ol.children[at];r.classList.add("fresh");$("said").textContent=name+" is now number "+(at+1)};
+  li.addEventListener("pointerdown",e=>{
+    if(e.button||!e.isPrimary||e.target.closest(".swap,.del")||li.classList.contains("open")||ol.children.length<2)return;
+    x=e.clientX;y=e.clientY;id=e.pointerId;quick=!!e.target.closest(".grip");li.classList.add("press");timer=setTimeout(up,quick?120:HOLD)});
+  li.addEventListener("pointermove",e=>{
+    if(!li.held&&quick&&e.buttons&&Math.abs(e.clientY-y)>3){clearTimeout(timer);up()}
+    if(li.held){y=e.clientY;place();return}
+    if(Math.hypot(e.clientX-x,e.clientY-y)>9){clearTimeout(timer);li.classList.remove("press")}});
+  li.addEventListener("pointerup",()=>down(true));li.addEventListener("pointercancel",()=>down(false));
+  li.addEventListener("touchmove",quiet,{passive:false});li.addEventListener("contextmenu",e=>e.preventDefault());
 }
 function build(){
   swapped=new Set();removed=new Set();
@@ -750,7 +812,7 @@ function render(rebuild=true){
   if(S.mode)loadFirst();
   const moves=plan.filter(s=>s.side!=="Right side");
   $("planTitle").textContent=moves.length?"Your routine, "+moves.length+(moves.length>1?" moves":" move"):"Your routine";
-  moves.forEach(s=>{const li=document.createElement("li");
+  moves.forEach((s,i)=>{const li=document.createElement("li");
     li.innerHTML="<button class=swap><svg viewBox='0 0 24 24' aria-hidden=true><path d='M3 7.500h3.200c5 0 6.600 9 11.600 9H21M3 16.500h3.200c1.700 0 3-1 4.100-2.400M13.700 9.900c1.100-1.400 2.400-2.400 4.100-2.400H21M18 4.500l3 3-3 3M18 13.500l3 3-3 3'/></svg></button>"+'<span class="thumb">'+thumb(s.m.side?{m:s.m,side:"Right side"}:s)+"</span><span><b></b><small></small></span><span class=len></span>";
     li.querySelector("b").textContent=s.m.n;li.querySelector("small").textContent=(isCore()?CORE.areas[s.m.area]:PARTS[s.m.part])+(s.m.side?", each side":"");
     li.querySelector(".len").textContent=(s.m.side?"2 × ":"")+(s.reps?s.reps+" reps":fmt(s.sec));
@@ -759,7 +821,7 @@ function render(rebuild=true){
       if(!m){const a=swapMove.ask;more(...a==="again"?["You've seen them all","Those were all the moves like this one.","Go through them again"]:a?["No other move like it","Keep "+s.m.n+", or swap it for the closest thing from another area?","Find something similar"]:["Nothing else fits",isCore()?"Turn on another core area or more equipment above, then tap the swap button again.":"Turn on more body parts above, then tap the swap button again.",""],()=>swap(true),()=>removeMove(s.m));return}
       render(false);$("said").textContent=s.m.n+" swapped for "+m.n;[...$("plan").children].forEach(e=>{if(e.dataset.n===m.n)e.classList.add("fresh")});$("plan").querySelector(".fresh .swap")?.focus({preventScroll:true})};
     x.onclick=()=>swap();
-    li.dataset.n=s.m.n;$("plan").append(li);slide(li,s)});
+    li.dataset.n=s.m.n;$("plan").append(li);slide(li,s);lift(li,i)});
   clearTimeout(undoTimer);$("undo").hidden=true;
   $("swapNote").hidden=!moves.length;
   if(!moves.length)$("plan").innerHTML="<li style='display:block'>Nothing fits. Turn on another area or add time.</li>";
