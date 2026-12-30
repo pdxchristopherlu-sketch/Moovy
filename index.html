@@ -254,6 +254,10 @@ li>.swap:disabled{opacity:.35}
 #talkBtn{position:absolute;left:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;gap:8px;min-height:50px;padding:0 20px 0 15px;border-radius:99px;font-size:17px;white-space:nowrap;text-decoration:none;--a:.4;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
 #talkBtn:active{transform:scale(.96)}.pick #talkBtn:not([hidden]){display:flex}#talkBtn svg{width:23px;height:23px}
 @media (max-width:384px){.pick :is(#talkBtn,#saveBtn){font-size:15px;gap:6px;padding:0 14px 0 11px}.pick #talkBtn{left:14px}.pick #saveBtn{right:14px}}
+.lead{margin-bottom:8px}
+/* back arrow, top left, once Stretch or Core is chosen */
+#home{position:absolute;z-index:3;left:14px;top:18px;width:46px;height:46px;min-height:0;--a:.4}.pick #home{display:none}#home svg{transform:translateX(-1px)}
+@media (max-width:384px){#home{left:10px;top:16px;width:44px;height:44px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;600;700;800&display=swap">
 </head>
@@ -262,6 +266,7 @@ li>.swap:disabled{opacity:.35}
   <div class="waves" aria-hidden="true"></div>
   <header class="hero">
     <div class="field">
+    <button id="home" class="round" aria-label="Back to stretch or core"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button>
     <h1><img src="img/word.webp" width="1500" height="343" alt="Moovy"></h1>
     <div class="line"><h2 id="step1"><b>Step 1</b> Stretch or core?</h2></div>
     <div class="switch" role="group" aria-labelledby="step1"><button id="modeStretch" aria-pressed="false">Stretch</button><button id="modeCore" aria-pressed="false">Core</button></div>
@@ -277,10 +282,10 @@ li>.swap:disabled{opacity:.35}
   <a id="saveBtn" href="https://pdxchristopherlu-sketch.github.io/Moovy/#save" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/></svg>Save as app</a>
   <!-- step 2: .forStretch and .forCore blocks swap with the choice above; the rest is shared -->
   <div class="sheet" id="step2" hidden>
-    <section class="forStretch"><h2><b>Step 2</b> Set up your stretch</h2><div class="seg" id="phase" role="group" aria-label="Before or after your workout"></div></section>
+    <section class="forStretch"><h2 class="lead"><b>Step 2</b> Set up your stretch</h2><h2>Before or after your activity?</h2><div class="seg" id="phase" role="group" aria-label="Before or after your activity"></div></section>
     <section class="forStretch" id="workouts"></section>
     <section class="forStretch"><div><h2>Body parts</h2><p class="soft">Tap once to focus on a spot, twice to skip it.</p></div><div class="row" id="parts"></div></section>
-    <section class="forCore"><h2><b>Step 2</b> How hard?</h2><div class="seg three" id="levels" role="group" aria-label="How hard"></div></section>
+    <section class="forCore"><h2 class="lead"><b>Step 2</b> Set up your core</h2><h2>How hard?</h2><div class="seg three" id="levels" role="group" aria-label="How hard"></div></section>
     <section class="forCore"><h2>Time or reps?</h2><div class="seg three" id="styles" role="group" aria-label="Time or reps"></div></section>
     <section class="forCore"><div><h2>Core areas</h2><p class="soft">Tap once to focus on an area, twice to skip it.</p></div><div class="row" id="areas"></div></section>
     <section class="forCore" id="gearBox"><div><h2>Equipment</h2><p class="soft">Tap off anything you don't have or don't want to use.</p></div><div class="row" id="gear"></div></section>
@@ -761,6 +766,7 @@ const setMins=n=>{S.mins=Math.min(30,Math.max(3,n));render()};
 $("less").onclick=()=>setMins(S.mins-1);$("more").onclick=()=>setMins(S.mins+1);
 // Nothing is chosen when the app opens (.pick), so the first thing to do is pick Stretch or Core.
 const mode=k=>{S.mode=k;render()};
+$("home").onclick=()=>{$("undo").hidden=true;mode(null);scrollTo(0,0)}; // back to only Stretch and Core
 $("modeStretch").onclick=()=>mode("stretch");$("modeCore").onclick=()=>mode("core");
 $("mins").oninput=e=>setMins(+e.target.value);
 $("shuffle").onclick=()=>render();
