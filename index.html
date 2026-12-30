@@ -185,8 +185,8 @@ li>span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space
 #tip h2,#save h2{font-size:24px}#tip p{margin:10px 0 20px;font-size:17px;line-height:1.4}#tipGo,#saveOk{width:100%;min-height:58px;--c:var(--jade);--a:.6;--rim:rgba(28,130,104,.55);font:400 21px/1 var(--blob)}
 #tip[open],#save[open]{animation:picin .18s}
 #tipOff,#saveCopy{width:100%;margin-top:10px;min-height:44px;font-size:15px;background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:3px}#tipOff::before,#tipOff::after,#saveCopy::before,#saveCopy::after{display:none}
-#saveBtn{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(214,238,229,.72));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1px rgba(28,130,104,.28),0 8px 22px rgba(18,60,50,.22)}
-#saveBtn:active{transform:translateX(-50%) scale(.96)}
+#saveBtn{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;display:none;align-items:center;gap:9px;min-height:50px;padding:0 22px 0 16px;border-radius:99px;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none;background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(214,238,229,.72));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1px rgba(28,130,104,.28),0 8px 22px rgba(18,60,50,.22)}
+#saveBtn:active{transform:scale(.96)}
 .pick #saveBtn:not([hidden]){display:flex}
 .pick{position:relative}
 #saveBtn svg,#saveSteps svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
